@@ -449,6 +449,9 @@ function remindersFor(p) {
     const start = addDays(p.adopt, adaptN);
     out.push({ lv: 'bad', ico: '✋', h: '적응기간이라 핸들링은 쉬어요', s: `${fmtDate(start)}부터 핸들링해요. 인증 사진은 케이지 밖에서 찍어요.` });
   }
+  // 몸무게 (줄었으면 맨 위에)
+  const wc = weightCheck(p);
+  if (wc.weight) out.push(wc);
   // 물
   const [wMin, wMax] = WATER_DAYS();
   const lw = lastDate((e) => e.water);
@@ -484,6 +487,7 @@ function remindersFor(p) {
   out.push(missing.length
     ? { lv: '', ico: '💊', h: `이번 주 ${missing.join(' · ')} 남았어요`, s: '영양제는 주 1회씩 따로 줘요.' }
     : { lv: 'good', ico: '💊', h: '이번 주 영양제 완료', s: '칼슘 · 비타민 모두 챙겼어요.' });
+  if (!wc.weight) out.push(wc);
   // 사진 인증
   const lastPhoto = [...M.values()].filter((m) => m.petId === p.id).map((m) => m.date).sort().at(-1);
   const pd = PHOTO_DAYS();
@@ -503,7 +507,33 @@ function remindersFor(p) {
   return out;
 }
 
-const TODO_ICON = { '💧': 'drop', '🥣': 'bowl', '🍎': 'apple', '🐛': 'worm', '💊': 'pill', '📷': 'camera', '🛡️': 'shield', '✋': 'hand' };
+// 몸무게: 최근 일주일 안에 5% 넘게 빠지거나, 세 번 연속 줄면 알려 줘요.
+const W_DROP = 0.05;
+const weighIns = (p = pet()) => petEntries(p).filter((e) => e.weight).map((e) => ({ date: e.date, w: +e.weight })).reverse();
+function weightCheck(p) {
+  const ws = weighIns(p);
+  if (!ws.length) return { lv: '', ico: '⚖️', h: '몸무게를 재 두면 지켜봐 드려요', s: '갑자기 줄면 여기에 바로 알려 드려요.' };
+  const last = ws.at(-1), t = today();
+  const ago = diffDays(t, last.date);
+  const sign = (d) => `${d > 0 ? '+' : ''}${d}g`;
+  if (ago >= 4) return { lv: '', ico: '⚖️', h: `몸무게 잰 지 ${ago}일 됐어요`, s: `마지막 ${last.w}g · ${fmtDate(last.date)}` };
+  const week = ws.filter((x) => x.date < last.date && diffDays(last.date, x.date) <= 7);
+  const peak = week.reduce((a, x) => (x.w > a.w ? x : a), { w: -Infinity });
+  if (peak.date && (peak.w - last.w) / peak.w >= W_DROP) {
+    const d = +(last.w - peak.w).toFixed(1);
+    return { lv: 'bad', ico: '⚖️', h: `몸무게가 줄었어요 (${sign(d)})`, s: `${mmdd(peak.date)} ${peak.w}g → 지금 ${last.w}g, ${Math.round((-d / peak.w) * 100)}% 빠졌어요. 밥 남긴 양·똥·활력을 같이 봐 주세요.`, weight: true };
+  }
+  const l3 = ws.slice(-3);
+  if (l3.length === 3 && l3[0].w > l3[1].w && l3[1].w > l3[2].w) {
+    return { lv: 'warn', ico: '⚖️', h: '몸무게가 세 번 연속 줄었어요', s: `${l3.map((x) => `${x.w}g`).join(' → ')} · 며칠 더 지켜봐요.`, weight: true };
+  }
+  const ref = [...ws].reverse().find((x) => diffDays(last.date, x.date) >= 6);
+  return ref
+    ? { lv: 'good', ico: '⚖️', h: `몸무게 ${last.w}g · 일주일 새 ${sign(+(last.w - ref.w).toFixed(1))}`, s: `${mmdd(ref.date)} ${ref.w}g에서 잘 크고 있어요.` }
+    : { lv: 'good', ico: '⚖️', h: `몸무게 ${last.w}g`, s: '꾸준히 재면 줄어들 때 바로 알려 드려요.' };
+}
+
+const TODO_ICON = { '⚖️': 'scale', '💧': 'drop', '🥣': 'bowl', '🍎': 'apple', '🐛': 'worm', '💊': 'pill', '📷': 'camera', '🛡️': 'shield', '✋': 'hand' };
 const KEYS = ['milpro', 'fruchu', 'worm', 'iks', 'fruit', 'water', 'clean'];
 const LINES = { milpro: '바삭바삭 밀프로!', fruchu: '달콤한 후르츄!', worm: '꿈틀꿈틀 맛있어요!', iks: '아삭아삭 익스!', fruit: '과일 냠냠!', water: '시원한 새 물이에요', clean: '깨끗해져서 좋아요' };
 const PET_LINES = ['헤헤, 간지러워요', '왕관 삐뚤어지면 안 돼요!', '스티커 더 붙여 줘요', '쓰담쓰담 좋아요', '금이는 왕이에요'];
@@ -1143,6 +1173,39 @@ function lineChart(points, { h = 120, color = '#5f86d6', band } = {}) {
     ${points.map((p) => `<rect x="${X(p.x) - 3}" y="${Y(p.y) - 3}" width="6" height="6" fill="${color}" stroke="${O}" stroke-width="1"/>`).join('')}
   </svg>`;
 }
+// 생후 주차별 성장 곡선: 주마다 마지막으로 잰 몸무게 한 점
+function growthPoints(p) {
+  const ws = weighIns(p);
+  if (!ws.length) return { pts: [], aged: false };
+  const aged = birthOf(p) != null;
+  const wk = (d) => (aged ? weeksOld(p, d) : Math.floor(diffDays(d, ws[0].date) / 7) + 1);
+  const by = new Map();
+  ws.forEach((x) => by.set(wk(x.date), x));
+  return { pts: [...by].map(([w, x]) => ({ w, y: x.w, date: x.date })), aged };
+}
+function growthChart(p) {
+  const { pts, aged } = growthPoints(p);
+  if (pts.length < 1) return '<p class="small muted" style="margin:6px 0 0">몸무게를 기록하면 주마다 한 점씩 찍혀요</p>';
+  const W = 320, h = 150, P = 24;
+  const w0 = Math.min(...pts.map((x) => x.w)), w1 = Math.max(...pts.map((x) => x.w), w0 + 3);
+  let min = Math.min(...pts.map((x) => x.y)), max = Math.max(...pts.map((x) => x.y));
+  const pad = Math.max(0.5, (max - min) * 0.15); min = Math.max(0, min - pad); max += pad;
+  const X = (w) => P + ((w - w0) / (w1 - w0)) * (W - P * 1.6);
+  const Y = (v) => h - 20 - ((v - min) / (max - min)) * (h - 40);
+  const path = pts.map((x, i) => `${i ? 'L' : 'M'}${X(x.w).toFixed(1)},${Y(x.y).toFixed(1)}`).join(' ');
+  const step = Math.max(1, Math.ceil((w1 - w0) / 6));
+  const ticks = []; for (let w = w0; w <= w1; w += step) ticks.push(w);
+  const last = pts.at(-1);
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="주차별 몸무게">
+    <line x1="${P}" x2="${W - P / 2}" y1="${h - 20}" y2="${h - 20}" stroke="#bfd6ec"/>
+    <text x="0" y="${Y(max) + 3}">${+max.toFixed(1)}</text><text x="0" y="${Y(min) + 3}">${+min.toFixed(1)}</text>
+    ${ticks.map((w) => `<text x="${X(w) - 4}" y="${h - 6}">${w}</text>`).join('')}
+    <path d="${path}" fill="none" stroke="#e8707c" stroke-width="2"/>
+    ${pts.map((x) => `<rect x="${X(x.w) - 3}" y="${Y(x.y) - 3}" width="6" height="6" fill="#e8707c" stroke="${O}" stroke-width="1"/>`).join('')}
+    <text x="${Math.min(X(last.w) - 10, W - 46)}" y="${Y(last.y) - 8}" style="fill:${O};font-weight:700">${last.y}g</text>
+  </svg>
+  <div class="row" style="justify-content:space-between;margin-top:2px"><span class="small muted">${aged ? '가로: 생후 주차' : '가로: 기록 시작부터 n주째'}</span>${pts.length >= 2 ? `<span class="small">${aged ? `${pts[0].w}주` : '처음'} ${pts[0].y}g → ${aged ? `${last.w}주` : '지금'} ${last.y}g <b>(${last.y - pts[0].y >= 0 ? '+' : ''}${+(last.y - pts[0].y).toFixed(1)}g)</b></span>` : ''}</div>`;
+}
 function barChart(rows, days, h = 110) {
   const W = 320, P = 22, bw = (W - P * 1.5) / days;
   const max = Math.max(1, ...rows.map((r) => r.a + r.b));
@@ -1251,6 +1314,7 @@ function viewMonth(root) {
     </div>
 
     <div class="page m-chart"><div class="sec-title"><p class="h-hand">몸무게</p><span class="ex">g</span></div>${lineChart(weights, { color: '#e8707c' })}</div>
+    <div class="page m-chart m-growth"><div class="sec-title"><p class="h-hand">${esc(p.name)} 성장 곡선</p><span class="ex">주마다 · g</span></div>${growthChart(p)}</div>
     <div class="page m-chart"><div class="sec-title"><p class="h-hand">넣어준 사료</p></div>
       ${barChart([...Array(days)].map((_, i) => { const e = byDate[`${mk}-${pad(i + 1)}`]; return { x: i + 1, a: num(e?.milpro) || 0, b: num(e?.fruchu) || 0, w: (e?.worm || 0) > 0 }; }), days)}
       <div class="legend"><span><i style="width:10px;height:10px;background:#c99a5b;display:inline-block"></i>밀프로</span><span><i style="width:10px;height:10px;background:#f3aeb5;display:inline-block"></i>후르츄</span><span><i style="width:6px;height:6px;background:${O};display:inline-block"></i>웜 준 날</span></div></div>

@@ -23,7 +23,7 @@ const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
 
 /* ───────────────────────── 설정 ───────────────────────── */
 const SKEY = 'pg.settings';
-const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false };
+const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false };
 let S = load();
 function load() {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch { return { ...defaults }; }
@@ -739,6 +739,7 @@ const CHECKS = [
   ['water', '급수기 물 교체', ''], ['iksNew', '익스 새로 교체', '똥 · 물러짐'], ['feedReset', '사료 전체 교체', '남은 사료까지'],
   ['honey', '꿀 · 젤리 대롱', ''], ['supp:칼슘', '칼슘', '주 1회'], ['supp:비타민', '비타민', '주 1회'],
 ];
+const LOG_TILES = [['food', '넣어준 양'], ['mood', '컨디션'], ['env', '몸무게 · 온도 · 습도'], ['check', '챙긴 것'], ['clean', '청소'], ['photo', '사진 · 핸들링'], ['memo', '메모']];
 const MEMO_QUICK = ['잘 먹었어요', '똥 상태 좋아요', '활발했어요', '잠만 잤어요', '손에 올라왔어요', '물 잘 마셨어요'];
 const isChecked = (e, k) => (k.startsWith('supp:') ? (e.supp || []).includes(k.slice(5)) : !!e[k]);
 
@@ -783,22 +784,23 @@ function viewLog(root) {
     <div class="page">
       <div class="sec-title"><span class="tape blue">${d0.getMonth() + 1}월 ${d0.getDate()}일 한눈에</span>${savedChip('savedLog')}</div>
       <div class="glance" id="glance">
-        <div class="gt wide"><button type="button" class="k" data-go="sec-food">넣어준 양<em>${st ? '흐린 숫자 = 가이드 ' : ''}›</em></button>
+        <div class="gt wide" data-tile="food"${S.logHide.includes('food') ? ' hidden' : ''}><button type="button" class="k" data-go="sec-food">넣어준 양<em>${st ? '흐린 숫자 = 가이드 ' : ''}›</em></button>
           <div class="qfoods">${FOODS.map(([k, l, , step]) => `<div class="qf">${img(sticker(k, 3))}<span class="ql" ${k === 'worm' ? 'data-slot="wormL"' : ''}>${esc(k === 'fruit' ? '과일' : l)}</span>
             <input type="number" inputmode="decimal" step="${step}" min="0" data-qf="${k}" placeholder="${st ? goalsFor(st)[k] ?? 0 : 0}" value="${e[k] ?? ''}" enterkeyhint="next" aria-label="${esc(l)}">
             <span class="qpm"><button type="button" data-qd="-1" data-k="${k}" aria-label="${esc(l)} 빼기">−</button><button type="button" data-qd="1" data-k="${k}" aria-label="${esc(l)} 더하기">+</button></span></div>`).join('')}</div></div>
-        <div class="gt"><button type="button" class="k" data-go="sec-mood">컨디션<em>›</em></button><div class="qmoods" data-slot="mood"></div></div>
-        <div class="gt"><span class="k">몸무게</span><label class="qw"><input id="qWeight" type="number" inputmode="decimal" step="0.1" placeholder="${prevW != null ? `${prevW}` : '--'}" value="${e.weight ?? ''}" aria-label="몸무게"><span>g</span></label>
+        <div class="gt" data-tile="mood"${S.logHide.includes('mood') ? ' hidden' : ''}><button type="button" class="k" data-go="sec-mood">컨디션<em>›</em></button><div class="qmoods" data-slot="mood"></div></div>
+        <div class="gt" data-tile="env"${S.logHide.includes('env') ? ' hidden' : ''}><span class="k">몸무게</span><label class="qw"><input id="qWeight" type="number" inputmode="decimal" step="0.1" placeholder="${prevW != null ? `${prevW}` : '--'}" value="${e.weight ?? ''}" aria-label="몸무게"><span>g</span></label>
           <button type="button" class="k" data-go="sec-env" style="margin-top:2px">온도 · 습도<em>›</em></button><span data-slot="env"></span>${prevT != null || prevH != null ? '<button type="button" class="chip qsame" id="qSameEnv">지난번 그대로</button>' : ''}</div>
-        <div class="gt wide"><span class="k">챙긴 것<b data-slot="checkN"></b></span><div class="chips qchips" data-slot="check"></div></div>
-        <button type="button" class="gt" data-go="sec-clean" data-slot="clean"></button>
-        <button type="button" class="gt" data-go="sec-photo" data-slot="photo"></button>
-        <div class="gt wide"><button type="button" class="k" data-go="sec-memo">메모<em>›</em></button><div class="chips qchips" data-slot="memoQ"></div><span data-slot="memo"></span></div>
+        <div class="gt wide" data-tile="check"${S.logHide.includes('check') ? ' hidden' : ''}><span class="k">챙긴 것<b data-slot="checkN"></b></span><div class="chips qchips" data-slot="check"></div></div>
+        <button type="button" class="gt" data-tile="clean"${S.logHide.includes('clean') ? ' hidden' : ''} data-go="sec-clean" data-slot="clean"></button>
+        <button type="button" class="gt" data-tile="photo"${S.logHide.includes('photo') ? ' hidden' : ''} data-go="sec-photo" data-slot="photo"></button>
+        <div class="gt wide" data-tile="memo"${S.logHide.includes('memo') ? ' hidden' : ''}><button type="button" class="k" data-go="sec-memo">메모<em>›</em></button><div class="chips qchips" data-slot="memoQ"></div><span data-slot="memo"></span></div>
       </div>
-      <p class="small muted" style="margin:8px 2px 0">${w != null ? `생후 ${w}주${st ? ` · ${esc(st.label)}` : ''} · ` : ''}여기서 바로 눌러 기록해요. › 를 누르면 자세히 고칠 수 있어요.</p>
+      <div class="qtools"><span class="small muted">${w != null ? `생후 ${w}주${st ? ` · ${esc(st.label)}` : ''}` : ''}</span>
+        <span class="row-btns"><button type="button" class="btn sm white" id="pickTiles">칸 고르기</button><button type="button" class="btn sm white" id="toggleMore" aria-expanded="${!!S.logMore}">${S.logMore ? '자세히 접기 ▴' : '자세히 ▾'}</button></span></div>
     </div>
 
-    <form id="logForm" autocomplete="off" onsubmit="return false">
+    <form id="logForm" autocomplete="off" onsubmit="return false"${S.logMore ? '' : ' hidden'}>
     <div class="page" id="sec-food">
       <div class="sec-title"><p class="h-hand">넣어준 양</p><span class="row-btns">${lastFood ? `<button type="button" class="btn sm white" id="fillLast">${diffDays(date, lastFood.date) === 1 ? '어제처럼' : `${mmdd(lastFood.date)}처럼`}</button>` : ''}${st ? '<button type="button" class="btn sm white" id="fillGuide">가이드대로</button>' : ''}</span></div>
       ${st ? '' : '<p class="small muted" style="margin:-2px 0 6px">먹은 양 말고 넣어준 양</p>'}
@@ -906,6 +908,7 @@ function viewLog(root) {
     const m = ev.target.closest('[data-mood]'); if (m) return setMood(m.dataset.mood, m);
     const q = ev.target.closest('[data-memo]'); if (q) return addMemo(q.dataset.memo);
     const b = ev.target.closest('[data-go]'); if (!b) return;
+    if (form.hidden) setMore(true);
     const tgt = $('#' + b.dataset.go);
     tgt.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     replay(tgt, 'pop');
@@ -996,6 +999,26 @@ function viewLog(root) {
     $$('#sec-food .stepper').forEach((s) => replay(s, 'bump'));
     save('food'); toast(`${mmdd(L.date)} 넣어준 양 그대로 채웠어요`);
   });
+  const setMore = (on) => {
+    form.hidden = !on; S.logMore = on; saveSettings();
+    const t = $('#toggleMore'); t.textContent = on ? '자세히 접기 ▴' : '자세히 ▾'; t.setAttribute('aria-expanded', on);
+  };
+  $('#toggleMore').onclick = () => { setMore(form.hidden); if (!form.hidden) form.firstElementChild.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); };
+  $('#pickTiles').onclick = () => {
+    const html = () => `<h2>첫 화면에 보일 칸</h2><p class="small muted" style="margin:-4px 0 10px">끈 칸은 "자세히"를 열면 아래에서 쓸 수 있어요.</p>
+      <div class="checks" style="grid-template-columns:1fr">${LOG_TILES.map(([k, l]) => { const on = !S.logHide.includes(k); return `<button type="button" class="chk ${on ? 'on' : ''}" data-t="${k}" aria-pressed="${on}"><span class="box">${on ? img(icon('check', 2)) : ''}</span><span>${l}</span></button>`; }).join('')}</div>
+      <button type="button" class="btn block" style="margin-top:14px" id="tilesDone">다 골랐어요</button>`;
+    const mount = (sh) => {
+      $$('[data-t]', sh).forEach((b) => b.onclick = () => {
+        const k = b.dataset.t;
+        S.logHide = S.logHide.includes(k) ? S.logHide.filter((x) => x !== k) : [...S.logHide, k];
+        saveSettings(); sh.innerHTML = html(); mount(sh);
+        $(`#glance [data-tile="${k}"]`).hidden = S.logHide.includes(k);
+      });
+      $('#tilesDone', sh).onclick = closeSheet;
+    };
+    openSheet(html(), mount);
+  };
   $('#qSameEnv')?.addEventListener('click', () => $('#sameEnv').click());
   const qIns = [...$$('#glance [data-qf]'), $('#qWeight')];
   $$('#glance [data-qf]').forEach((inp, i) => {

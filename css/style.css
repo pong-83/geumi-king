@@ -160,6 +160,9 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .qpm { display: flex; gap: 3px; margin-top: 4px; }
 .qpm button { width: 26px; height: 26px; border: 1.5px solid var(--line); background: #fff; border-radius: 4px; font-weight: 700; font-size: 15px; line-height: 1; padding: 0; box-shadow: 0 2px 0 var(--line); }
 .qpm button:active { transform: translateY(2px); box-shadow: none; }
+.gt[hidden] { display: none; }
+.qtools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+.qtools .row-btns { display: flex; gap: 6px; }
 .qsame { margin-top: 6px; align-self: flex-start; min-height: 30px; font-size: 12px; padding: 2px 8px; }
 .gt button.k { border: 0; background: none; padding: 0; text-align: left; width: 100%; }
 .gt .k em { font-style: normal; color: var(--ink-3); }

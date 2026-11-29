@@ -600,45 +600,34 @@ function viewToday(root) {
         <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
         <div class="bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘은 뭐 먹어요?'}</div>
         <div class="stamp-done" id="doneStamp" ${fs0.full ? '' : 'hidden'}><span>참 잘</span><span>했어요</span></div>
-        <div class="age">${w != null ? `생후 <b>${w}</b>주` : ''}${together ? `<br>함께 ${together}일` : ''}</div>
+        <div class="age">${w != null ? `생후 <b>${w}</b>주` : ''}${together ? `<br>함께 ${together}일` : ''}${streak > 1 ? `<br>${streak}일 연속 기록` : ''}</div>
       </div>
       <div class="ground"></div>
-      ${KEYS.map((k) => `<div class="rowline" id="row-${k}">${rowHTML(k)}</div>`).join('')}
+      ${KEYS.map((k) => `<div class="rowline" id="row-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${rowHTML(k)}</div>`).join('')}
+      <p class="rows-empty" id="rowsEmpty"${KEYS.some((k) => stickerVal(e, k)) ? ' hidden' : ''}>아래 스티커를 누르면 여기에 붙어요</p>
       <div class="rowline" style="min-height:48px">
         <label class="lb" for="wtToday">몸무게</label>
         <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="오늘 몇 g?" value="${e.weight ?? ''}"><span style="font-family:var(--px);font-size:13px">g</span></div>
       </div>
-      <div class="streak" aria-label="최근 14일 기록">${streakDays.map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="row between small muted" style="margin-top:4px"><span>최근 14일</span><span class="ex">${streak}일 연속</span></div>
     </div>
 
     <div class="stksheet">
       <div class="stksheet-head">${savedChip('savedToday', '붙이면 바로 저장')}<button class="link-btn" id="undo" hidden>되돌리기</button></div>
-      <div class="stkgrid">${KEYS.map((k, i) => `<button class="stk" data-k="${k}" aria-label="${esc(label(k))} 스티커 붙이기">${img(sticker(k, 5), '', `transform:rotate(${ROTS[i]}deg)`)}<span>${esc(label(k))}</span></button>`).join('')}</div>
+      <div class="stkgrid">${KEYS.map((k, i) => `<button class="stk" data-k="${k}" aria-label="${esc(label(k))} 스티커 붙이기">${img(sticker(k, 5), '', `transform:rotate(${ROTS[i]}deg)`)}<span>${esc(label(k))}</span><b class="cnt" id="cnt-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${k === 'water' ? '✓' : stickerVal(e, k)}</b></button>`).join('')}</div>
     </div>
 
-    ${st ? `
-    <div class="page">
-      <div class="sec-title"><span class="tape blue">${esc(st.label)} 가이드</span><span class="small muted">하루 넣어줄 개수</span></div>
-      <div class="guide">
-        <div><b>${st.milpro}</b><span>밀프로</span></div>
-        <div><b>${st.fruchu}</b><span>후르츄</span></div>
-        <div><b>${st.iks}</b><span>익스</span></div>
-        <div><b>${st.fruitPerWeek >= 7 ? '매일' : `주${st.fruitPerWeek}`}</b><span>과일 1cm</span></div>
-      </div>
-      ${st.worm ? `<p class="small" style="margin:10px 0 0">+ 주 ${st.wormPerWeek}회 ${esc(st.worm)}</p>` : ''}
-      ${tr ? `<p class="small" style="margin:4px 0 0">케이지 안 <b>${tr.min}~${tr.max}°C</b> · 습도 <b>${G().humid.min}~${G().humid.max}%</b></p>` : ''}
-    </div>` : `
-    <div class="page small">${CARE ? '나이를 알 수 없어서 가이드를 못 보여 드려요. ⚙️ 설정에서 입양일이나 생일을 넣어 주세요.' : '케어시트 탭에서 앱 키를 넣으면 주차별 식단 가이드와 배부름 하트가 열려요.'}</div>`}
+    ${st ? '' : `<div class="page small">${CARE ? '나이를 알 수 없어서 가이드를 못 보여 드려요. ⚙️ 설정에서 입양일이나 생일을 넣어 주세요.' : '케어시트 탭에서 앱 키를 넣으면 주차별 식단 가이드와 배부름 하트가 열려요.'}</div>`}
 
     <div class="page">
       <p class="h-hand" style="margin-bottom:4px">챙길 것</p>
+      ${rem.some((r) => r.lv === 'bad' || r.lv === 'warn') ? '' : `<p class="small muted" style="margin:2px 0 4px">지금 급한 건 없어요 ${img(icon('heart', 2), '', 'display:inline;width:14px;height:12px;vertical-align:-1px')}</p>`}
       ${rem.map((r, i) => `
-        <div class="todo">
+        <div class="todo ${r.lv === 'bad' || r.lv === 'warn' ? '' : 'calm'}"${r.lv === 'bad' || r.lv === 'warn' ? '' : ' hidden'}>
           <div class="ico ${r.lv}">${img(icon(TODO_ICON[r.ico] || 'q', 3))}</div>
           <div class="grow"><b>${esc(r.h)}</b><span>${esc(r.s)}</span></div>
           ${r.capture ? `<button class="btn sm" data-capture="${i}">캡처함</button>` : ''}
         </div>`).join('')}
+      ${rem.some((r) => !(r.lv === 'bad' || r.lv === 'warn')) ? `<button type="button" class="link-btn" id="showCalm">나머지 ${rem.filter((r) => !(r.lv === 'bad' || r.lv === 'warn')).length}개 보기</button>` : ''}
     </div>
   `;
 
@@ -654,6 +643,10 @@ function viewToday(root) {
   const refreshRow = (k, animate) => {
     const row = $('#row-' + k);
     row.innerHTML = rowHTML(k);
+    const v = stickerVal(e, k);
+    row.hidden = !v;
+    $('#rowsEmpty').hidden = KEYS.some((x) => stickerVal(e, x));
+    const c = $('#cnt-' + k); c.hidden = !v; c.textContent = k === 'water' ? '✓' : v;
     if (animate) { replay($('img:last-child', $('#sl-' + k)), 'stampin'); replay($('#ct-' + k), 'pop'); }
   };
   const checkFull = (wasFull) => {
@@ -749,6 +742,12 @@ function viewToday(root) {
     checkFull(wasFull);
   };
 
+  $('#showCalm')?.addEventListener('click', (ev) => {
+    const open = ev.currentTarget.dataset.open !== '1';
+    $$('.todo.calm', root).forEach((x) => { x.hidden = !open; });
+    ev.currentTarget.dataset.open = open ? '1' : '';
+    ev.currentTarget.textContent = open ? '접기' : `나머지 ${$$('.todo.calm', root).length}개 보기`;
+  });
   undoBtn.onclick = async () => {
     const last = undo.pop(); if (!last) return;
     Object.assign(e, last.before);

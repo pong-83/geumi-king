@@ -102,6 +102,9 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .stk img { width: 42px; height: 42px; filter: drop-shadow(1px 2px 0 rgba(47,65,102,.35)); transition: transform .15s; }
 .stk:hover img { transform: translateY(-2px) rotate(-4deg); }
 .stk:active { transform: scale(.94); }
+.stk { position: relative; }
+.stk .cnt { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--line); color: #fff; font-family: var(--px); font-size: 11px; font-weight: 400; line-height: 20px; text-align: center; }
+.rows-empty { margin: 10px 0 4px; text-align: center; font-family: var(--hand); font-size: 18px; color: var(--ink-3); }
 .stk span { font-size: 10.5px; font-weight: 500; white-space: nowrap; }
 .stk.peel img { animation: peel .3s ease; }
 @keyframes peel { 40% { transform: translateY(-10px) rotate(-14deg) scale(1.1); } 100% { transform: none; } }

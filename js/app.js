@@ -591,25 +591,23 @@ function viewToday(root) {
   };
 
   root.innerHTML = `
-    <div class="page">
-      <span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
-      <div class="hero">
-        <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
-        <div class="bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘은 뭐 먹어요?'}</div>
+    <div class="page orbit-page">
+      <div class="orbit-head"><span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
+        <span class="small muted">${[w != null ? `생후 ${w}주` : '', together ? `함께 ${together}일` : '', streak > 1 ? `${streak}일 연속` : ''].filter(Boolean).join(' · ')}</span></div>
+      <div class="bubble orbit-bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘은 뭐 먹어요? 스티커를 눌러 줘요'}</div>
+      <div class="orbit">
+        <div class="core" id="core" style="--p:${fs0.goal ? Math.round((fs0.fed / fs0.goal) * 100) : 0}">
+          <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
+          <span class="core-pct" id="corePct">${fs0.goal ? `식단 ${Math.round((fs0.fed / fs0.goal) * 100)}%` : ''}</span>
+        </div>
         <div class="stamp-done" id="doneStamp" ${fs0.full ? '' : 'hidden'}><span>참 잘</span><span>했어요</span></div>
-        <div class="age">${w != null ? `생후 <b>${w}</b>주` : ''}${together ? `<br>함께 ${together}일` : ''}${streak > 1 ? `<br>${streak}일 연속 기록` : ''}</div>
+        <div class="stkgrid orbit-ring">${KEYS.map((k, i) => `<button class="stk" data-k="${k}" style="--a:${Math.round((360 / KEYS.length) * i)}deg" aria-label="${esc(label(k))} 스티커 붙이기">${img(sticker(k, 5), '', `transform:rotate(${ROTS[i]}deg)`)}<span>${esc(label(k))}</span><b class="cnt" id="cnt-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${k === 'water' ? '✓' : stickerVal(e, k)}</b></button>`).join('')}</div>
       </div>
-      <div class="ground"></div>
-      ${KEYS.map((k) => `<div class="rowline" id="row-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${rowHTML(k)}</div>`).join('')}
-      <div class="rowline" style="min-height:48px">
-        <label class="lb" for="wtToday">몸무게</label>
-        <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="오늘 몇 g?" value="${e.weight ?? ''}"><span style="font-family:var(--px);font-size:13px">g</span></div>
+      <div class="orbit-under"><div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
+        <span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
+      <div class="diary" id="diary">
+        ${KEYS.map((k) => `<div class="rowline" id="row-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${rowHTML(k)}</div>`).join('')}
       </div>
-    </div>
-
-    <div class="stksheet">
-      <div class="stksheet-head" id="stkHead" hidden><span></span><button class="link-btn" id="undo">되돌리기</button></div>
-      <div class="stkgrid">${KEYS.map((k, i) => `<button class="stk" data-k="${k}" aria-label="${esc(label(k))} 스티커 붙이기">${img(sticker(k, 5), '', `transform:rotate(${ROTS[i]}deg)`)}<span>${esc(label(k))}</span><b class="cnt" id="cnt-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${k === 'water' ? '✓' : stickerVal(e, k)}</b></button>`).join('')}</div>
     </div>
 
     ${st ? '' : `<div class="page small">${CARE ? '나이를 알 수 없어서 가이드를 못 보여 드려요. ⚙️ 설정에서 입양일이나 생일을 넣어 주세요.' : '케어시트 탭에서 앱 키를 넣으면 주차별 식단 가이드와 배부름 하트가 열려요.'}</div>`}
@@ -644,7 +642,9 @@ function viewToday(root) {
     const v = stickerVal(e, k);
     row.hidden = !v;
     const c = $('#cnt-' + k); c.hidden = !v; c.textContent = k === 'water' ? '✓' : v;
-    if (animate) { replay($('img:last-child', $('#sl-' + k)), 'stampin'); replay($('#ct-' + k), 'pop'); }
+    if (animate) { replay($('#sl-' + k)?.lastElementChild, 'stampin'); replay($('#ct-' + k), 'pop'); replay($('#cnt-' + k), 'pop'); }
+    const fsN = feedState(e, goals), pct = fsN.goal ? Math.round((fsN.fed / fsN.goal) * 100) : 0;
+    $('#core').style.setProperty('--p', pct); $('#corePct').textContent = fsN.goal ? `식단 ${pct}%` : '';
   };
   const checkFull = (wasFull) => {
     
@@ -682,7 +682,7 @@ function viewToday(root) {
       say(g && v > g ? `${v}개째예요. 가이드는 ${g}개, 넣어준 만큼 적어 둘게요` : `${LINES[k]} ${k === 'worm' ? `${v}마리째` : `${v}개째`}`);
       later(850);
     } else {
-      await fly(sticker(k, 5), $('img', btn), $('#sl-' + k), 44, 0);
+      await fly(sticker(k, 5), $('img', btn), $('#mouth'), 44, 0);
       say(k === 'clean' ? `${added} 완료! ${LINES.clean}` : LINES.water);
       setMood('happy'); replay(gImg, 'hop'); awake = true; later(1200);
     }

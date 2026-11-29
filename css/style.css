@@ -130,6 +130,26 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .guide b { display: block; font-family: var(--px); font-size: 18px; font-weight: 400; }
 .guide span { font-size: 11.5px; color: var(--ink-2); }
 
+/* 오늘: 금이를 가운데 두고 스티커가 빙 둘러싼 원 */
+.orbit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.orbit-bubble { margin: 10px auto 0; max-width: none; text-align: center; border-radius: 14px; width: fit-content; position: relative; }
+.orbit-bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: inherit; border-right: inherit; border-bottom: inherit; transform: translateX(-50%) rotate(45deg); }
+.orbit { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 4px auto 0; container-type: inline-size; }
+.orbit .core { position: absolute; inset: 24%; border-radius: 50%; background: conic-gradient(var(--tape) calc(var(--p, 0) * 1%), var(--sky-soft) 0); display: grid; place-items: center; transition: background .4s; }
+.orbit .core::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--paper); }
+.orbit .geumi-btn { position: relative; z-index: 1; margin-top: -8px; }
+.orbit .geumi-btn img { width: 112px; height: 91px; }
+.orbit .mouth { left: 39px; top: 55px; }
+.core-pct { position: absolute; bottom: 14%; z-index: 1; font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+.orbit .stamp-done { right: 0; top: 0; z-index: 3; }
+.orbit-ring { display: block; position: absolute; inset: 0; }
+.orbit-ring .stk { position: absolute; left: 50%; top: 50%; width: 19cqw; min-height: 0; margin: -10.5cqw 0 0 -9.5cqw; transform: rotate(var(--a)) translateY(-39cqw) rotate(calc(-1 * var(--a))); }
+.orbit-ring .stk:active { transform: rotate(var(--a)) translateY(-39cqw) rotate(calc(-1 * var(--a))) scale(.92); }
+.orbit-ring .stk img { width: 11cqw; height: 11cqw; max-width: 42px; max-height: 42px; }
+.orbit-under { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.orbit-under .weight { flex: 1; }
+.diary { margin-top: 6px; }
+
 /* 스티커 개수판 */
 .amt-head { display: flex; align-items: center; gap: 12px; }
 .amt-head img { width: 56px; height: 56px; }

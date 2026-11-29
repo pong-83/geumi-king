@@ -126,6 +126,19 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .guide b { display: block; font-family: var(--px); font-size: 18px; font-weight: 400; }
 .guide span { font-size: 11.5px; color: var(--ink-2); }
 
+/* 스티커 개수판 */
+.amt-head { display: flex; align-items: center; gap: 12px; }
+.amt-head img { width: 56px; height: 56px; }
+.amt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.amt button { position: relative; min-height: 54px; border: 2px solid var(--line); background: #fff; border-radius: 8px; box-shadow: 0 3px 0 var(--line); font-family: var(--px); font-size: 20px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.amt button small { font-family: var(--sans); font-size: 10px; color: var(--ink-2); }
+.amt button.g { background: var(--tape); }
+.amt button.on { background: var(--line); color: #fff; }
+.amt button.on small { color: #dfe6f3; }
+.amt button:active { transform: translateY(3px); box-shadow: none; }
+.amt-own { display: flex; gap: 8px; margin-top: 12px; }
+.amt-own input { flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 6px; padding: 0 10px; min-height: 40px; background: #fff; font-family: var(--px); }
+
 /* ── 기록 ─────────────────────────── */
 .datebar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .datebar input { flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 6px; background: #fff; min-height: 40px; padding: 0 10px; font-family: var(--px); }

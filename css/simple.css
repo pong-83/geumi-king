@@ -126,3 +126,7 @@ html[data-theme="simple"] .sheet h2 { font-family: var(--sans); font-size: 20px;
 html[data-theme="simple"] .box, html[data-theme="simple"] .pet-row { border: 0; background: var(--soft); border-radius: 14px; }
 html[data-theme="simple"] .toast { background: var(--ink); border-radius: 999px; }
 html[data-theme="simple"] .box input, html[data-theme="simple"] .box select, html[data-theme="simple"] .box .btn.white { background: #fff; }
+html[data-theme="simple"] .amt button { border: 0; box-shadow: none; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .amt button.g { background: var(--tape); }
+html[data-theme="simple"] .amt button.on { background: var(--ink); }
+html[data-theme="simple"] .amt-own input { border: 0; background: var(--soft); border-radius: 12px; font-family: var(--sans); }

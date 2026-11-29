@@ -23,7 +23,7 @@ const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
 
 /* ───────────────────────── 설정 ───────────────────────── */
 const SKEY = 'pg.settings';
-const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false, theme: 'simple' };
+const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false, theme: 'pixel' };
 let S = load();
 function load() {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch { return { ...defaults }; }
@@ -675,6 +675,8 @@ function viewToday(root) {
     replay(btn, 'peel');
     if (k === 'water' && e.water) { say('오늘 물은 벌써 갈았어요'); return; }
     if (k === 'clean' && (e.clean || []).length >= CLEAN.length) { say('오늘 청소는 다 했어요!'); return; }
+    const food = !['water', 'clean'].includes(k);
+    if (food) return pickAmount(k, btn);
     const wasFull = feedState(e, goals).full;
     const before = { water: e.water, clean: [...(e.clean || [])], [k]: e[k] };
     undo.push({ k, before }); undoBtn.hidden = false;
@@ -684,7 +686,6 @@ function viewToday(root) {
     else e[k] = +((num(e[k]) || 0) + (k === 'iks' && st && st.iks % 1 ? 0.5 : 1)).toFixed(1);
     await putEntry(e); flashSaved('savedToday');
     const v = stickerVal(e, k), g = goals[k];
-    const food = !['water', 'clean'].includes(k);
     if (food) {
       await fly(sticker(k, 5), $('img', btn), $('#mouth'), 44, 380);
       setMood('eat'); replay(gImg, 'chew'); awake = true;
@@ -698,6 +699,54 @@ function viewToday(root) {
     refreshRow(k, true);
     checkFull(wasFull);
   });
+
+  // 먹이 스티커: 누르면 개수판이 떠서 한 번에 고르기
+  const AMOUNTS = (k) => {
+    if (k === 'iks') return [0.5, 1, 1.5, 2, 2.5, 3];
+    if (k === 'fruit') return [1, 2, 3, 4, 5];
+    if (k === 'worm') return [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30];
+    const g = goals[k] || 15, lo = Math.max(1, g - 7);
+    return [...Array(15)].map((_, i) => lo + i);
+  };
+  const pickAmount = (k, btn) => {
+    const cur = num(e[k]) || 0, g = goals[k];
+    const html = () => `<div class="amt-head">${img(sticker(k, 5))}<div><h2 style="margin:0">${esc(label(k))} 몇 ${k === 'worm' ? '마리' : '개'}?</h2>
+        <p class="small muted" style="margin:2px 0 0">${g ? `가이드 ${g}${k === 'worm' ? '마리' : '개'} · ` : ''}오늘 넣어준 전체 개수를 골라요</p></div></div>
+      ${k === 'worm' ? `<div class="seg" id="amtWorm" style="margin:10px 0 2px">${WORMS.map((x) => `<button type="button" data-v="${x}" class="${(e.wormType || '왁스웜') === x ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}
+      <div class="amt">${AMOUNTS(k).map((n) => `<button type="button" data-n="${n}" class="${n === cur ? 'on' : ''} ${n === g ? 'g' : ''}">${n}${n === g ? '<small>가이드</small>' : ''}</button>`).join('')}</div>
+      <div class="amt-own"><input type="number" inputmode="decimal" id="amtIn" placeholder="직접 쓰기" step="${k === 'iks' ? 0.5 : 1}" min="0"><button type="button" class="btn sm" id="amtOk">붙이기</button></div>
+      <div class="row between" style="margin-top:10px">${cur ? '<button type="button" class="link-btn" id="amtClear">오늘 기록 떼기</button>' : '<span></span>'}<button type="button" class="link-btn" id="amtPlus">${cur ? `+1만 더하기 (지금 ${cur})` : '1개만 붙이기'}</button></div>`;
+    openSheet(html(), (sh) => {
+      $('#amtWorm', sh)?.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button'); if (!b) return;
+        e.wormType = b.dataset.v; $$('#amtWorm button', sh).forEach((x) => x.classList.toggle('on', x === b));
+        $('span', btn).textContent = e.wormType;
+      });
+      $$('[data-n]', sh).forEach((b) => b.onclick = () => setAmount(k, +b.dataset.n, btn));
+      const own = () => { const v = num($('#amtIn', sh).value); if (v != null) setAmount(k, v, btn); };
+      $('#amtOk', sh).onclick = own;
+      $('#amtIn', sh).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); own(); } });
+      $('#amtClear', sh)?.addEventListener('click', () => setAmount(k, 0, btn));
+      $('#amtPlus', sh).onclick = () => setAmount(k, +(cur + (k === 'iks' && st && st.iks % 1 ? 0.5 : 1)).toFixed(1), btn);
+    });
+  };
+  const setAmount = async (k, v, btn) => {
+    closeSheet();
+    const wasFull = feedState(e, goals).full;
+    undo.push({ k, before: { [k]: e[k], wormType: e.wormType } }); undoBtn.hidden = false;
+    e[k] = v || null;
+    await putEntry(e); flashSaved('savedToday');
+    const g = goals[k];
+    if (v) {
+      await fly(sticker(k, 5), $('img', btn), $('#mouth'), 44, 380);
+      const [x, y] = center($('#mouth')); burst(x, y, [sticker(k, 2)], Math.min(8, Math.ceil(v)));
+      setMood('eat'); replay(gImg, 'chew'); awake = true;
+      say(g && v > g ? `${v}${k === 'worm' ? '마리' : '개'}! 가이드는 ${g}개, 넣어준 만큼 적어 둘게요` : `${LINES[k]} ${v}${k === 'worm' ? '마리' : '개'} 냠냠`);
+      later(900);
+    } else say(`${label(k)} 기록을 뗐어요`);
+    refreshRow(k, !!v);
+    checkFull(wasFull);
+  };
 
   undoBtn.onclick = async () => {
     const last = undo.pop(); if (!last) return;
@@ -1647,8 +1696,8 @@ function openPetSwitch() {
 }
 
 function applyTheme() {
-  document.documentElement.dataset.theme = S.theme === 'pixel' ? 'pixel' : 'simple';
-  $('meta[name="theme-color"]')?.setAttribute('content', S.theme === 'pixel' ? '#d6e9f8' : '#f5f3ee');
+  document.documentElement.dataset.theme = S.theme === 'simple' ? 'simple' : 'pixel';
+  $('meta[name="theme-color"]')?.setAttribute('content', S.theme === 'simple' ? '#f5f3ee' : '#d6e9f8');
 }
 function renderTop() {
   const p = pet();

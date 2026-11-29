@@ -575,39 +575,48 @@ function viewToday(root) {
   const moodNow = () => (feedState(e, goals).full ? 'full' : 'idle');
   const together = p.adopt ? diffDays(t, p.adopt) + 1 : null;
 
-  const rowHTML = (k) => {
-    const v = stickerVal(e, k), n = Math.min(8, Math.ceil(v));
-    const g = goals[k];
-    const ct = k === 'water' ? (v ? '완료' : '') : g ? `${v}/${g}` : v ? `×${v}` : '';
-    const done = k === 'water' ? !!v : g ? v >= g : v > 0;
-    return `<span class="lb">${esc(label(k))}</span>
-      <span class="sl" id="sl-${k}">${[...Array(n)].map((_, i) => img(sticker(k, 3), '', `transform:rotate(${ROTS[i % 8]}deg)`)).join('')}</span>
-      <span class="ct ${done ? 'done' : ''}" id="ct-${k}">${ct}</span>`;
+  const FOOD = ['milpro', 'fruchu', 'worm', 'iks', 'fruit'];
+  const prevE = petEntries(p).find((x) => x.date < t && hasFood(x));
+  const CHIPS = (k) => {
+    if (k === 'iks') return [0.5, 1, 1.5, 2, 2.5];
+    if (k === 'worm' || k === 'fruit') return [1, 2, 3, 4, 5];
+    const c = goals[k] || num(prevE?.[k]) || (k === 'milpro' ? 12 : 10);
+    return [c - 2, c - 1, c, c + 1, c + 2].filter((n) => n > 0);
   };
-  const heartsHTML = () => {
-    const s = feedState(e, goals); if (!s.goal) return '';
-    const on = Math.round((s.fed / s.goal) * 5);
-    return [...Array(5)].map((_, i) => img(icon(i < on ? 'heart' : 'heartOff', 3))).join('');
+  const frowHTML = (k) => {
+    const v = stickerVal(e, k), g = goals[k], chips = CHIPS(k), pv = num(prevE?.[k]);
+    const extra = v && !chips.includes(v);
+    return `<button type="button" class="fr-stk" data-more="${k}" aria-label="${esc(label(k))} 개수 직접 고르기">${img(sticker(k, 4))}</button>
+      <div class="fr-main"><div class="fr-top"><b>${esc(label(k))}</b><span class="muted">${[g ? `가이드 ${g}` : '', pv ? `지난번 ${pv}` : ''].filter(Boolean).join(' · ')}</span></div>
+        <div class="fr-chips">${chips.map((n) => `<button type="button" data-n="${n}" class="${n === v ? 'on' : ''} ${n === g ? 'g' : ''}">${n}</button>`).join('')}<button type="button" data-more="${k}" class="${extra ? 'on' : ''}" aria-label="다른 개수">${extra ? v : '…'}</button></div></div>`;
   };
+  const tgHTML = (k) => {
+    const n = (e.clean || []).length;
+    return k === 'water'
+      ? `${img(sticker('water', 3))}<span>${e.water ? '물 갈았어요' : '물 갈기'}</span>`
+      : `${img(sticker('clean', 3))}<span>${n ? `청소 ${n}개 했어요` : '청소'}</span>`;
+  };
+  const pct0 = fs0.goal ? Math.round((fs0.fed / fs0.goal) * 100) : 0;
 
   root.innerHTML = `
-    <div class="page orbit-page">
-      <div class="orbit-head"><span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
+    <div class="page today-hero">
+      <div class="today-head"><span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
         <span class="small muted">${[w != null ? `생후 ${w}주` : '', together ? `함께 ${together}일` : '', streak > 1 ? `${streak}일 연속` : ''].filter(Boolean).join(' · ')}</span></div>
-      <div class="bubble orbit-bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘은 뭐 먹어요? 스티커를 눌러 줘요'}</div>
-      <div class="orbit">
-        <div class="core" id="core" style="--p:${fs0.goal ? Math.round((fs0.fed / fs0.goal) * 100) : 0}">
-          <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
-          <span class="core-pct" id="corePct">${fs0.goal ? `식단 ${Math.round((fs0.fed / fs0.goal) * 100)}%` : ''}</span>
+      <div class="th-row">
+        <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
+        <div class="grow">
+          <div class="bubble th-bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘 준 만큼 숫자만 눌러 줘요'}</div>
+          ${fs0.goal ? `<div class="feedbar"><i id="feedFill" style="width:${Math.min(100, pct0)}%"></i></div><span class="small muted" id="corePct">식단 ${pct0}%</span>` : ''}
         </div>
-        <div class="stamp-done" id="doneStamp" ${fs0.full ? '' : 'hidden'}><span>참 잘</span><span>했어요</span></div>
-        <div class="stkgrid orbit-ring">${KEYS.map((k, i) => `<button class="stk" data-k="${k}" style="--a:${Math.round((360 / KEYS.length) * i)}deg" aria-label="${esc(label(k))} 스티커 붙이기">${img(sticker(k, 5), '', `transform:rotate(${ROTS[i]}deg)`)}<span>${esc(label(k))}</span><b class="cnt" id="cnt-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${k === 'water' ? '✓' : stickerVal(e, k)}</b></button>`).join('')}</div>
       </div>
-      <div class="orbit-under"><div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
-        <span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
-      <div class="diary" id="diary">
-        ${KEYS.map((k) => `<div class="rowline" id="row-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${rowHTML(k)}</div>`).join('')}
-      </div>
+      <div class="stamp-done" id="doneStamp" ${fs0.full ? '' : 'hidden'}><span>참 잘</span><span>했어요</span></div>
+    </div>
+
+    <div class="page">
+      <div class="row between"><p class="h-hand" style="margin:0">오늘 넣어준 것</p><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
+      <div class="frows" id="foods">${FOOD.map((k) => `<div class="frow ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}">${frowHTML(k)}</div>`).join('')}</div>
+      <div class="fdone">${['water', 'clean'].map((k) => `<button type="button" class="tg ${stickerVal(e, k) ? 'on' : ''}" data-tg="${k}">${tgHTML(k)}</button>`).join('')}</div>
+      <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
     </div>
 
     ${st ? '' : `<div class="page small">${CARE ? '나이를 알 수 없어서 가이드를 못 보여 드려요. ⚙️ 설정에서 입양일이나 생일을 넣어 주세요.' : '케어시트 탭에서 앱 키를 넣으면 주차별 식단 가이드와 배부름 하트가 열려요.'}</div>`}
@@ -637,14 +646,13 @@ function viewToday(root) {
   const undoBtn = $('#undo');
 
   const refreshRow = (k, animate) => {
-    const row = $('#row-' + k);
-    row.innerHTML = rowHTML(k);
-    const v = stickerVal(e, k);
-    row.hidden = !v;
-    const c = $('#cnt-' + k); c.hidden = !v; c.textContent = k === 'water' ? '✓' : v;
-    if (animate) { replay($('#sl-' + k)?.lastElementChild, 'stampin'); replay($('#ct-' + k), 'pop'); replay($('#cnt-' + k), 'pop'); }
+    const row = $('#fr-' + k) || $(`[data-tg="${k}"]`);
+    row.innerHTML = FOOD.includes(k) ? frowHTML(k) : tgHTML(k);
+    row.classList.toggle('on', !!stickerVal(e, k));
+    if (animate) { replay($('img', row), 'stampin'); replay($('.fr-chips .on', row), 'pop'); }
     const fsN = feedState(e, goals), pct = fsN.goal ? Math.round((fsN.fed / fsN.goal) * 100) : 0;
-    $('#core').style.setProperty('--p', pct); $('#corePct').textContent = fsN.goal ? `식단 ${pct}%` : '';
+    const f = $('#feedFill'); if (f) f.style.width = Math.min(100, pct) + '%';
+    const cp = $('#corePct'); if (cp) cp.textContent = `식단 ${pct}%`;
   };
   const checkFull = (wasFull) => {
     
@@ -659,35 +667,44 @@ function viewToday(root) {
     if (!s.full) $('#geumi').classList.remove('shine');
   };
 
-  $('.stkgrid', root).addEventListener('click', async (ev) => {
-    const btn = ev.target.closest('.stk'); if (!btn) return;
-    const k = btn.dataset.k;
-    replay(btn, 'peel');
-    if (k === 'water' && e.water) { say('오늘 물은 벌써 갈았어요'); return; }
-    if (k === 'clean' && (e.clean || []).length >= CLEAN.length) { say('오늘 청소는 다 했어요!'); return; }
-    const food = !['water', 'clean'].includes(k);
-    if (food) return pickAmount(k, btn);
-    const wasFull = feedState(e, goals).full;
-    const before = { water: e.water, clean: [...(e.clean || [])], [k]: e[k] };
-    undo.push({ k, before }); $('#stkHead').hidden = false;
-    let added = '';
-    if (k === 'water') e.water = true;
-    else if (k === 'clean') { added = CLEAN.find((c) => !e.clean.includes(c)); e.clean = [...e.clean, added]; }
-    else e[k] = +((num(e[k]) || 0) + (k === 'iks' && st && st.iks % 1 ? 0.5 : 1)).toFixed(1);
+  // 먹이: 줄마다 숫자 한 번 누르면 끝. 같은 숫자를 다시 누르면 떼기, …는 다른 개수
+  $('#foods').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    const row = b.closest('.frow'), k = row.id.slice(3);
+    if (b.dataset.more != null) return pickAmount(k, row);
+    const n = +b.dataset.n;
+    setAmount(k, n === stickerVal(e, k) ? 0 : n, row);
+  });
+
+  // 물 · 청소
+  $('.fdone', root).addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-tg]'); if (!b) return;
+    if (b.dataset.tg === 'clean') return pickClean();
+    undo.push({ k: 'water', before: { water: e.water } }); $('#stkHead').hidden = false;
+    e.water = !e.water;
     await putEntry(e); flashSaved('savedToday');
-    const v = stickerVal(e, k), g = goals[k];
-    if (food) {
-      await fly(sticker(k, 5), $('img', btn), $('#mouth'), 44, 380);
-      setMood('eat'); replay(gImg, 'chew'); awake = true;
-      say(g && v > g ? `${v}개째예요. 가이드는 ${g}개, 넣어준 만큼 적어 둘게요` : `${LINES[k]} ${k === 'worm' ? `${v}마리째` : `${v}개째`}`);
-      later(850);
-    } else {
-      await fly(sticker(k, 5), $('img', btn), $('#mouth'), 44, 0);
-      say(k === 'clean' ? `${added} 완료! ${LINES.clean}` : LINES.water);
-      setMood('happy'); replay(gImg, 'hop'); awake = true; later(1200);
-    }
-    refreshRow(k, true);
-    checkFull(wasFull);
+    refreshRow('water', e.water);
+    if (e.water) {
+      await fly(sticker('water', 5), $('img', b), $('#mouth'), 44, 0);
+      say(LINES.water); setMood('happy'); replay(gImg, 'hop'); awake = true; later(1200);
+    } else say('물 기록을 뗐어요');
+  });
+  const pickClean = () => openSheet(`<h2 style="margin-top:0">오늘 한 청소</h2>
+      <div class="chips" id="cleanChips">${CLEAN.map((c) => `<button type="button" class="chip ${(e.clean || []).includes(c) ? 'on' : ''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <button type="button" class="btn" id="cleanOk" style="width:100%;margin-top:16px">다 했어요</button>`, (sh) => {
+    $('#cleanChips', sh).addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-c]'); if (!b) return;
+      const c = b.dataset.c, cur = e.clean || [];
+      undo.push({ k: 'clean', before: { clean: [...cur] } }); $('#stkHead').hidden = false;
+      e.clean = cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c];
+      b.classList.toggle('on', e.clean.includes(c));
+      await putEntry(e); flashSaved('savedToday');
+      refreshRow('clean');
+    });
+    $('#cleanOk', sh).onclick = () => {
+      closeSheet();
+      if ((e.clean || []).length) { replay($('[data-tg="clean"] img'), 'stampin'); say(LINES.clean); setMood('happy'); replay(gImg, 'hop'); awake = true; later(1200); }
+    };
   });
 
   // 먹이 스티커: 누르면 개수판이 떠서 한 번에 고르기
@@ -710,7 +727,7 @@ function viewToday(root) {
       $('#amtWorm', sh)?.addEventListener('click', (ev) => {
         const b = ev.target.closest('button'); if (!b) return;
         e.wormType = b.dataset.v; $$('#amtWorm button', sh).forEach((x) => x.classList.toggle('on', x === b));
-        $('span', btn).textContent = e.wormType;
+        refreshRow('worm');
         $('h2', sh).textContent = `${e.wormType} 몇 마리?`;
       });
       $$('[data-n]', sh).forEach((b) => b.onclick = () => setAmount(k, +b.dataset.n, btn));
@@ -727,6 +744,7 @@ function viewToday(root) {
     undo.push({ k, before: { [k]: e[k], wormType: e.wormType } }); $('#stkHead').hidden = false;
     e[k] = v || null;
     await putEntry(e); flashSaved('savedToday');
+    refreshRow(k, !!v);
     const g = goals[k];
     if (v) {
       await fly(sticker(k, 5), $('img', btn), $('#mouth'), 44, 380);
@@ -735,7 +753,6 @@ function viewToday(root) {
       say(g && v > g ? `${v}${k === 'worm' ? '마리' : '개'}! 가이드는 ${g}개, 넣어준 만큼 적어 둘게요` : `${LINES[k]} ${v}${k === 'worm' ? '마리' : '개'} 냠냠`);
       later(900);
     } else say(`${label(k)} 기록을 뗐어요`);
-    refreshRow(k, !!v);
     checkFull(wasFull);
   };
 
@@ -772,7 +789,7 @@ function viewToday(root) {
   // 챙길 것: 그 자리에서 바로 끝내기
   $$('[data-act]', root).forEach((b) => b.onclick = async () => {
     const act = b.dataset.act;
-    if (act === 'fruit') return pickAmount('fruit', $('.stk[data-k="fruit"]', root));
+    if (act === 'fruit') return pickAmount('fruit', $('#fr-fruit'));
     if (act === 'photo') return $('#todayPhoto').click();
     if (act === 'water') e.water = true;
     if (act === 'feed') e.feedReset = true;

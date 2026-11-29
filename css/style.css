@@ -130,25 +130,34 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .guide b { display: block; font-family: var(--px); font-size: 18px; font-weight: 400; }
 .guide span { font-size: 11.5px; color: var(--ink-2); }
 
-/* 오늘: 금이를 가운데 두고 스티커가 빙 둘러싼 원 */
-.orbit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.orbit-bubble { margin: 10px auto 0; max-width: none; text-align: center; border-radius: 14px; width: fit-content; position: relative; }
-.orbit-bubble::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: inherit; border-right: inherit; border-bottom: inherit; transform: translateX(-50%) rotate(45deg); }
-.orbit { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1; margin: 4px auto 0; container-type: inline-size; }
-.orbit .core { position: absolute; inset: 24%; border-radius: 50%; background: conic-gradient(var(--tape) calc(var(--p, 0) * 1%), var(--sky-soft) 0); display: grid; place-items: center; transition: background .4s; }
-.orbit .core::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--paper); }
-.orbit .geumi-btn { position: relative; z-index: 1; margin-top: -8px; }
-.orbit .geumi-btn img { width: 112px; height: 91px; }
-.orbit .mouth { left: 39px; top: 55px; }
-.core-pct { position: absolute; bottom: 14%; z-index: 1; font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
-.orbit .stamp-done { right: 0; top: 0; z-index: 3; }
-.orbit-ring { display: block; position: absolute; inset: 0; }
-.orbit-ring .stk { position: absolute; left: 50%; top: 50%; width: 19cqw; min-height: 0; margin: -10.5cqw 0 0 -9.5cqw; transform: rotate(var(--a)) translateY(-39cqw) rotate(calc(-1 * var(--a))); }
-.orbit-ring .stk:active { transform: rotate(var(--a)) translateY(-39cqw) rotate(calc(-1 * var(--a))) scale(.92); }
-.orbit-ring .stk img { width: 11cqw; height: 11cqw; max-width: 42px; max-height: 42px; }
-.orbit-under { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-.orbit-under .weight { flex: 1; }
-.diary { margin-top: 6px; }
+/* 오늘: 위에 금이, 아래 줄마다 숫자 한 번 */
+.today-hero { position: relative; }
+.today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.th-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.th-row .geumi-btn img { width: 96px; height: 78px; }
+.th-row .mouth { left: 34px; top: 47px; }
+.th-bubble { margin: 0 0 8px; max-width: none; font-size: 17px; }
+.feedbar { height: 8px; background: var(--sky-soft); border-radius: 4px; overflow: hidden; margin-bottom: 3px; }
+.feedbar i { display: block; height: 100%; background: var(--tape); border-radius: 4px; transition: width .4s; }
+.today-hero .stamp-done { right: 10px; top: 10px; width: 62px; height: 62px; font-size: 14px; }
+.frows { margin-top: 4px; }
+.frow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.fr-stk { background: none; border: 0; padding: 0; flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; }
+.fr-stk img { width: 40px; height: 40px; opacity: .35; filter: grayscale(.7); transition: opacity .2s, filter .2s; }
+.frow.on .fr-stk img { opacity: 1; filter: none; }
+.fr-main { flex: 1; min-width: 0; }
+.fr-top { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
+.fr-top span { font-size: 12px; }
+.fr-chips { display: flex; gap: 5px; margin-top: 6px; }
+.fr-chips button { flex: 1; min-width: 0; height: 40px; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; font-family: var(--px); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fr-chips button.g { box-shadow: inset 0 -4px 0 var(--tape); }
+.fr-chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: none; }
+.fr-chips button:active { transform: scale(.94); }
+.fdone { display: flex; gap: 8px; margin: 12px 0 10px; }
+.tg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fff; font-size: 14px; color: var(--ink); }
+.tg img { width: 26px; height: 26px; opacity: .45; filter: grayscale(.7); }
+.tg.on { background: var(--sky-soft); border-style: solid; font-weight: 700; }
+.tg.on img { opacity: 1; filter: none; }
 
 /* 스티커 개수판 */
 .amt-head { display: flex; align-items: center; gap: 12px; }

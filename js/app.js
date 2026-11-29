@@ -592,10 +592,7 @@ function viewToday(root) {
 
   root.innerHTML = `
     <div class="page">
-      <div class="row between" style="flex-wrap:nowrap">
-        <span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
-        <div class="hearts" id="hearts" aria-label="배부름">${heartsHTML()}</div>
-      </div>
+      <span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
       <div class="hero">
         <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
         <div class="bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘은 뭐 먹어요?'}</div>
@@ -604,7 +601,6 @@ function viewToday(root) {
       </div>
       <div class="ground"></div>
       ${KEYS.map((k) => `<div class="rowline" id="row-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${rowHTML(k)}</div>`).join('')}
-      <p class="rows-empty" id="rowsEmpty"${KEYS.some((k) => stickerVal(e, k)) ? ' hidden' : ''}>아래 스티커를 누르면 여기에 붙어요</p>
       <div class="rowline" style="min-height:48px">
         <label class="lb" for="wtToday">몸무게</label>
         <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="오늘 몇 g?" value="${e.weight ?? ''}"><span style="font-family:var(--px);font-size:13px">g</span></div>
@@ -612,7 +608,7 @@ function viewToday(root) {
     </div>
 
     <div class="stksheet">
-      <div class="stksheet-head">${savedChip('savedToday', '붙이면 바로 저장')}<button class="link-btn" id="undo" hidden>되돌리기</button></div>
+      <div class="stksheet-head" id="stkHead" hidden><span></span><button class="link-btn" id="undo">되돌리기</button></div>
       <div class="stkgrid">${KEYS.map((k, i) => `<button class="stk" data-k="${k}" aria-label="${esc(label(k))} 스티커 붙이기">${img(sticker(k, 5), '', `transform:rotate(${ROTS[i]}deg)`)}<span>${esc(label(k))}</span><b class="cnt" id="cnt-${k}"${stickerVal(e, k) ? '' : ' hidden'}>${k === 'water' ? '✓' : stickerVal(e, k)}</b></button>`).join('')}</div>
     </div>
 
@@ -626,7 +622,9 @@ function viewToday(root) {
           <div class="ico ${r.lv}">${img(icon(TODO_ICON[r.ico] || 'q', 3))}</div>
           <div class="grow"><b>${esc(r.h)}</b><span>${esc(r.s)}</span></div>
           ${r.capture ? `<button class="btn sm" data-capture="${i}">캡처함</button>` : ''}
+          ${r.lv === 'bad' || r.lv === 'warn' ? ({ '💧': '<button class="btn sm" data-act="water">갈았어요</button>', '🥣': '<button class="btn sm" data-act="feed">갈았어요</button>', '📷': '<button class="btn sm" data-act="photo">찍기</button>', '🍎': '<button class="btn sm" data-act="fruit">줬어요</button>' }[r.ico] || '') : ''}
         </div>`).join('')}
+      <input type="file" id="todayPhoto" accept="image/*,video/*" capture="environment" hidden>
       ${rem.some((r) => !(r.lv === 'bad' || r.lv === 'warn')) ? `<button type="button" class="link-btn" id="showCalm">나머지 ${rem.filter((r) => !(r.lv === 'bad' || r.lv === 'warn')).length}개 보기</button>` : ''}
     </div>
   `;
@@ -645,12 +643,11 @@ function viewToday(root) {
     row.innerHTML = rowHTML(k);
     const v = stickerVal(e, k);
     row.hidden = !v;
-    $('#rowsEmpty').hidden = KEYS.some((x) => stickerVal(e, x));
     const c = $('#cnt-' + k); c.hidden = !v; c.textContent = k === 'water' ? '✓' : v;
     if (animate) { replay($('img:last-child', $('#sl-' + k)), 'stampin'); replay($('#ct-' + k), 'pop'); }
   };
   const checkFull = (wasFull) => {
-    $('#hearts').innerHTML = heartsHTML();
+    
     const s = feedState(e, goals);
     const stamp = $('#doneStamp');
     stamp.hidden = !s.full;
@@ -672,7 +669,7 @@ function viewToday(root) {
     if (food) return pickAmount(k, btn);
     const wasFull = feedState(e, goals).full;
     const before = { water: e.water, clean: [...(e.clean || [])], [k]: e[k] };
-    undo.push({ k, before }); undoBtn.hidden = false;
+    undo.push({ k, before }); $('#stkHead').hidden = false;
     let added = '';
     if (k === 'water') e.water = true;
     else if (k === 'clean') { added = CLEAN.find((c) => !e.clean.includes(c)); e.clean = [...e.clean, added]; }
@@ -727,7 +724,7 @@ function viewToday(root) {
   const setAmount = async (k, v, btn) => {
     closeSheet();
     const wasFull = feedState(e, goals).full;
-    undo.push({ k, before: { [k]: e[k], wormType: e.wormType } }); undoBtn.hidden = false;
+    undo.push({ k, before: { [k]: e[k], wormType: e.wormType } }); $('#stkHead').hidden = false;
     e[k] = v || null;
     await putEntry(e); flashSaved('savedToday');
     const g = goals[k];
@@ -754,7 +751,7 @@ function viewToday(root) {
     await putEntry(e); flashSaved('savedToday');
     refreshRow(last.k); checkFull(true);
     if (!feedState(e, goals).full) setMood('idle');
-    undoBtn.hidden = !undo.length;
+    $('#stkHead').hidden = !undo.length;
     toast(`${label(last.k)} 스티커를 뗐어요`);
   };
 
@@ -772,6 +769,23 @@ function viewToday(root) {
     wt = setTimeout(async () => { e.weight = num(ev.target.value); await putEntry(e); flashSaved('savedToday'); }, 450);
   };
 
+  // 챙길 것: 그 자리에서 바로 끝내기
+  $$('[data-act]', root).forEach((b) => b.onclick = async () => {
+    const act = b.dataset.act;
+    if (act === 'fruit') return pickAmount('fruit', $('.stk[data-k="fruit"]', root));
+    if (act === 'photo') return $('#todayPhoto').click();
+    if (act === 'water') e.water = true;
+    if (act === 'feed') e.feedReset = true;
+    await putEntry(e);
+    const [x, y] = center(b); burst(x, y, [act === 'water' ? sticker('water', 2) : sticker('milpro', 2), icon('heart', 3)], 8);
+    toast(act === 'water' ? '물 교체 완료!' : '사료 전체 교체 완료!');
+    setTimeout(() => viewToday(root), 650);
+  });
+  $('#todayPhoto').onchange = async (ev) => {
+    const n = await addMedia([...ev.target.files], e, '');
+    ev.target.value = '';
+    if (n) { toast(`사진 ${n}장 남겼어요`); setTimeout(() => viewToday(root), 400); }
+  };
   $$('[data-capture]', root).forEach((b) => b.onclick = async () => {
     const [x, y] = center(b);
     const mk = monthKey(t);

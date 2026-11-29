@@ -148,6 +148,23 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .gt .face { display: flex; align-items: center; gap: 8px; }
 .gt .face img { width: 42px; height: 34px; }
 .gt.pulse { animation: pop .35s ease; }
+/* 한눈에 칸에서 바로 입력 */
+.qfill { margin-top: 10px; min-height: 56px; justify-content: flex-start; gap: 10px; background: var(--tape); }
+.qfill img { width: 28px; height: 28px; }
+.qfill span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; font-size: 16px; }
+.qfill small { font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+.gt button.k { border: 0; background: none; padding: 0; text-align: left; width: 100%; }
+.gt .k em { font-style: normal; color: var(--ink-3); }
+.qmoods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+.qmoods button { border: 1.5px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 0 2px; display: flex; flex-direction: column; align-items: center; font-size: 11px; min-height: 52px; }
+.qmoods img { width: 30px; height: 24px; }
+.qmoods button.on { background: var(--tape); box-shadow: 0 2px 0 var(--line); transform: translateY(-1px); }
+.qw { display: flex; align-items: center; gap: 4px; border-bottom: 2px solid var(--line); }
+.qw input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; font-family: var(--px); font-size: 18px; outline: none; min-height: 34px; }
+.qw input::placeholder { color: var(--ink-3); }
+.qw span { font-family: var(--px); font-size: 12px; color: var(--ink-2); }
+.qchips { gap: 5px; margin-top: 2px; }
+.qchips .chip { min-height: 32px; padding: 3px 9px; font-size: 12.5px; }
 .srow { display: flex; align-items: center; gap: 8px; min-height: 52px; border-bottom: 1px solid var(--rule); }
 .srow:last-child { border-bottom: 0; }
 .srow > img { width: 26px; height: 26px; flex-shrink: 0; }

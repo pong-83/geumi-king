@@ -782,8 +782,18 @@ function viewLog(root) {
 
     <div class="page">
       <div class="sec-title"><span class="tape blue">${d0.getMonth() + 1}월 ${d0.getDate()}일 한눈에</span>${savedChip('savedLog')}</div>
-      <div class="glance" id="glance"></div>
-      <p class="small muted" style="margin:8px 2px 0">${w != null ? `생후 ${w}주${st ? ` · ${esc(st.label)}` : ''} · ` : ''}칸을 누르면 그 항목으로 가요. 입력하면 바로 저장돼요.</p>
+      ${lastFood || prevT != null || prevH != null ? `<button type="button" class="btn block qfill" id="quickFill">${img(sticker('milpro', 2))}<span>${lastFood && diffDays(date, lastFood.date) !== 1 ? `${mmdd(lastFood.date)}처럼` : '어제처럼'} 다 채우기<small>넣어준 양 · 온도 · 습도</small></span></button>` : ''}
+      <div class="glance" id="glance">
+        <button type="button" class="gt wide" data-go="sec-food"><span class="k">넣어준 양<em>›</em></span><div class="foods" data-slot="food"></div></button>
+        <div class="gt"><button type="button" class="k" data-go="sec-mood">컨디션<em>›</em></button><div class="qmoods" data-slot="mood"></div></div>
+        <div class="gt"><span class="k">몸무게</span><label class="qw"><input id="qWeight" type="number" inputmode="decimal" step="0.1" placeholder="${prevW != null ? `${prevW}` : '--'}" value="${e.weight ?? ''}" aria-label="몸무게"><span>g</span></label>
+          <button type="button" class="k" data-go="sec-env" style="margin-top:2px">온도 · 습도<em>›</em></button><span data-slot="env"></span></div>
+        <div class="gt wide"><span class="k">챙긴 것<b data-slot="checkN"></b></span><div class="chips qchips" data-slot="check"></div></div>
+        <button type="button" class="gt" data-go="sec-clean" data-slot="clean"></button>
+        <button type="button" class="gt" data-go="sec-photo" data-slot="photo"></button>
+        <div class="gt wide"><button type="button" class="k" data-go="sec-memo">메모<em>›</em></button><div class="chips qchips" data-slot="memoQ"></div><span data-slot="memo"></span></div>
+      </div>
+      <p class="small muted" style="margin:8px 2px 0">${w != null ? `생후 ${w}주${st ? ` · ${esc(st.label)}` : ''} · ` : ''}여기서 바로 눌러 기록해요. › 를 누르면 자세히 고칠 수 있어요.</p>
     </div>
 
     <form id="logForm" autocomplete="off" onsubmit="return false">
@@ -852,26 +862,56 @@ function viewLog(root) {
     renderGlance(pulse); hints();
   };
 
+  const slot = (k) => $(`#glance [data-slot="${k}"]`);
   const renderGlance = (pulse) => {
-    const foods = [['milpro', '밀프로'], ['fruchu', '후르츄'], ['worm', e.wormType || '웜'], ['iks', '익스'], ['fruit', '과일']]
+    slot('food').innerHTML = [['milpro', '밀프로'], ['fruchu', '후르츄'], ['worm', e.wormType || '웜'], ['iks', '익스'], ['fruit', '과일']]
       .map(([k, l]) => `<div>${img(sticker(k, 3))}${e[k] ?? 0}<span>${esc(l)}</span></div>`).join('');
-    const ch = CHECKS.filter(([k]) => isChecked(e, k)).map((c) => c[1]);
-    const tile = (go, key, cls, inner) => `<button type="button" class="gt ${cls} ${pulse === key ? 'pulse' : ''}" data-go="${go}">${inner}</button>`;
+    slot('mood').innerHTML = CONDS.map(([k]) => `<button type="button" class="${e.condition === k ? 'on' : ''}" data-mood="${k}" aria-pressed="${e.condition === k}">${img(geumi(MOOD_OF[k], 1))}<span>${k}</span></button>`).join('');
+    const qw = $('#qWeight'); if (document.activeElement !== qw) qw.value = e.weight ?? '';
+    slot('env').innerHTML = `<span class="v ${e.temp != null || e.humid != null ? '' : 'off'}">${e.temp ?? '--'}°C · ${e.humid ?? '--'}%</span>`;
+    const ch = CHECKS.filter(([k]) => isChecked(e, k));
+    slot('checkN').textContent = `${ch.length}/${CHECKS.length}`;
+    slot('check').innerHTML = CHECKS.map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}" aria-pressed="${isChecked(e, k)}">${esc(l)}</button>`).join('');
+    slot('clean').innerHTML = `<span class="k">청소<b>${e.clean.length}</b></span><span class="v ${e.clean.length ? '' : 'off'}">${e.clean.length ? e.clean.map(esc).join(', ') : '아직 없어요'}</span>`;
     const n = mediaFor(e.id).length;
-    $('#glance').innerHTML =
-      tile('sec-food', 'food', 'wide', `<span class="k">넣어준 양</span><div class="foods">${foods}</div>`)
-      + tile('sec-mood', 'mood', '', `<span class="k">컨디션</span><div class="face">${img(geumi(MOOD_OF[e.condition] || 'idle', 2))}<span class="v ${e.condition ? '' : 'off'}">${e.condition || '아직'}</span></div>`)
-      + tile('sec-env', 'env', '', `<span class="k">몸무게</span><span class="v ${e.weight ? '' : 'off'}">${e.weight ? `${e.weight} g` : '아직'}</span><span class="k" style="margin-top:2px">온도 · 습도</span><span class="v ${e.temp || e.humid ? '' : 'off'}">${e.temp ?? '--'}°C · ${e.humid ?? '--'}%</span>`)
-      + tile('sec-check', 'check', '', `<span class="k">챙긴 것<b>${ch.length}/${CHECKS.length}</b></span><span class="v ${ch.length ? '' : 'off'}">${ch.length ? ch.map(esc).join(', ') : '아직 없어요'}</span>`)
-      + tile('sec-clean', 'clean', '', `<span class="k">청소<b>${e.clean.length}</b></span><span class="v ${e.clean.length ? '' : 'off'}">${e.clean.length ? e.clean.map(esc).join(', ') : '아직 없어요'}</span>`)
-      + tile('sec-photo', 'photo', '', `<span class="k">사진 · 핸들링</span><span class="v ${n || e.handling ? '' : 'off'}">사진 ${n}장 · 핸들링 ${e.handling || 0}회</span>`)
-      + tile('sec-memo', 'memo', 'wide', `<span class="k">메모</span><span class="v ${e.memo ? '' : 'off'}" style="font-family:var(--hand);font-size:18px;font-weight:400">${e.memo ? esc(e.memo.length > 60 ? e.memo.slice(0, 60) + '…' : e.memo) : '한 줄 남겨 보세요'}</span>`);
+    slot('photo').innerHTML = `<span class="k">사진 · 핸들링</span><span class="v ${n || e.handling ? '' : 'off'}">사진 ${n}장 · 핸들링 ${e.handling || 0}회</span>`;
+    slot('memoQ').innerHTML = MEMO_QUICK.map((t) => `<button type="button" class="chip ${e.memo?.includes(t) ? 'on' : ''}" data-memo="${esc(t)}">${esc(t)}</button>`).join('');
+    slot('memo').innerHTML = e.memo ? `<span class="v" style="font-family:var(--hand);font-size:18px;font-weight:400">${esc(e.memo.length > 60 ? e.memo.slice(0, 60) + '…' : e.memo)}</span>` : '';
+    if (pulse) { const t = { food: 'food', mood: 'mood', env: 'env', check: 'check', clean: 'clean', photo: 'photo', memo: 'memo' }[pulse]; const el = t && slot(t)?.closest('.gt'); if (el) replay(el, 'pulse'); }
+  };
+  const addMemo = (t) => {
+    const ta = $('#f-memo');
+    if (ta.value.includes(t)) return;
+    const cur = ta.value.trimEnd();
+    ta.value = cur ? `${cur}${/[.!?…]$/.test(cur) ? ' ' : '. '}${t}` : t;
+    e.memo = ta.value;
+    save('memo');
+  };
+  const toggleCheck = (k) => {
+    if (k.startsWith('supp:')) { const n = k.slice(5); e.supp = e.supp.includes(n) ? e.supp.filter((x) => x !== n) : [...e.supp, n]; }
+    else e[k] = !e[k];
+    renderChecks(); save('check');
+  };
+  const setMood = (v, from) => {
+    e.condition = e.condition === v ? '' : v;
+    renderMoods(e.condition);
+    if (e.condition && from) { const [x, y] = center(from); hearts(x, y - 10, 2); }
+    save('mood');
   };
   $('#glance').addEventListener('click', (ev) => {
-    const b = ev.target.closest('.gt'); if (!b) return;
+    const c = ev.target.closest('[data-chk]'); if (c) return toggleCheck(c.dataset.chk);
+    const m = ev.target.closest('[data-mood]'); if (m) return setMood(m.dataset.mood, m);
+    const q = ev.target.closest('[data-memo]'); if (q) return addMemo(q.dataset.memo);
+    const b = ev.target.closest('[data-go]'); if (!b) return;
     const tgt = $('#' + b.dataset.go);
     tgt.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     replay(tgt, 'pop');
+  });
+  $('#qWeight').addEventListener('focus', (ev) => setTimeout(() => ev.target.select(), 0));
+  $('#qWeight').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } });
+  $('#qWeight').addEventListener('input', (ev) => {
+    e.weight = num(ev.target.value); form.elements.weight.value = ev.target.value;
+    save('env');
   });
 
   const renderChecks = () => {
@@ -882,10 +922,7 @@ function viewLog(root) {
   };
   $('#checks').addEventListener('click', (ev) => {
     const b = ev.target.closest('.chk'); if (!b) return;
-    const k = b.dataset.k;
-    if (k.startsWith('supp:')) { const n = k.slice(5); e.supp = e.supp.includes(n) ? e.supp.filter((x) => x !== n) : [...e.supp, n]; }
-    else e[k] = !e[k];
-    renderChecks(); save('check');
+    toggleCheck(b.dataset.k);
   });
 
   const renderMoods = (hop) => {
@@ -894,10 +931,7 @@ function viewLog(root) {
   };
   $('#moods').addEventListener('click', (ev) => {
     const b = ev.target.closest('.mood'); if (!b) return;
-    e.condition = e.condition === b.dataset.v ? '' : b.dataset.v;
-    renderMoods(e.condition);
-    if (e.condition) { const [x, y] = center(b); hearts(x, y - 20, 2); }
-    save('mood');
+    setMood(b.dataset.v, b);
   });
 
   const hints = () => {
@@ -959,6 +993,15 @@ function viewLog(root) {
     $$('#sec-food .stepper').forEach((s) => replay(s, 'bump'));
     save('food'); toast(`${mmdd(L.date)} 넣어준 양 그대로 채웠어요`);
   });
+  $('#quickFill')?.addEventListener('click', (ev) => {
+    if (lastFood) $('#fillLast').click();
+    if (prevT != null && e.temp == null) setVal('temp', prevT);
+    if (prevH != null && e.humid == null) setVal('humid', prevH);
+    save('food');
+    const [x, y] = center(ev.currentTarget); burst(x, y, [sticker('milpro', 2), sticker('fruchu', 2)], 6);
+    toast(`${lastFood ? mmdd(lastFood.date) : '지난번'} 그대로 채웠어요. 몸무게만 넣으면 돼요`);
+    setTimeout(() => $('#qWeight').focus(), 400);
+  });
   $('#sameEnv')?.addEventListener('click', () => {
     if (prevT != null) setVal('temp', prevT);
     if (prevH != null) setVal('humid', prevH);
@@ -966,11 +1009,7 @@ function viewLog(root) {
   });
   $('#memoQuick').addEventListener('click', (ev) => {
     const b = ev.target.closest('.chip'); if (!b) return;
-    const ta = $('#f-memo'), t = b.dataset.v;
-    const cur = ta.value.trimEnd();
-    ta.value = cur ? `${cur}${/[.!?…]$/.test(cur) ? ' ' : '. '}${t}` : t;
-    e.memo = ta.value;
-    save('memo');
+    addMemo(b.dataset.v);
   });
   $('#wormType').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;

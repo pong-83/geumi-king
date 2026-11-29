@@ -133,28 +133,31 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 /* 오늘: 위에 금이, 아래 줄마다 숫자 한 번 */
 .today-hero { position: relative; }
 .today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.th-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.th-row .geumi-btn img { width: 96px; height: 78px; }
-.th-row .mouth { left: 34px; top: 47px; }
-.th-bubble { margin: 0 0 8px; max-width: none; font-size: 17px; }
-.feedbar { height: 8px; background: var(--sky-soft); border-radius: 4px; overflow: hidden; margin-bottom: 3px; }
-.feedbar i { display: block; height: 100%; background: var(--tape); border-radius: 4px; transition: width .4s; }
-.today-hero .stamp-done { right: 10px; top: 10px; width: 62px; height: 62px; font-size: 14px; }
-.frows { margin-top: 4px; }
-.frow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
-.fr-stk { background: none; border: 0; padding: 0; flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; }
-.fr-stk img { width: 40px; height: 40px; opacity: .35; filter: grayscale(.7); transition: opacity .2s, filter .2s; }
+.th-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.th-row .geumi-btn img { width: 74px; height: 60px; }
+.th-row .mouth { left: 26px; top: 36px; }
+.th-bubble { margin: 0 0 6px; max-width: none; font-size: 16px; padding: 6px 10px; }
+.feedbar { height: 6px; background: var(--sky-soft); border-radius: 3px; overflow: hidden; margin-bottom: 2px; }
+.feedbar i { display: block; height: 100%; background: var(--tape); border-radius: 3px; transition: width .4s; }
+.today-hero .stamp-done { right: 10px; top: 6px; width: 56px; height: 56px; font-size: 13px; }
+.fr-legend { margin-left: auto; margin-right: 8px; font-size: 11.5px; color: var(--ink-2); display: flex; align-items: center; gap: 4px; }
+.fr-legend i { display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-left: 4px; }
+.fr-legend .lg-g { background: var(--tape); }
+.fr-legend .lg-p { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
+.frows { margin-top: 2px; }
+.frow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.fr-stk { background: none; border: 0; padding: 0; flex-shrink: 0; width: 46px; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--ink); }
+.fr-stk img { width: 30px; height: 30px; opacity: .35; filter: grayscale(.7); transition: opacity .2s, filter .2s; }
+.fr-stk b { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .frow.on .fr-stk img { opacity: 1; filter: none; }
-.fr-main { flex: 1; min-width: 0; }
-.fr-top { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
-.fr-top span { font-size: 12px; }
-.fr-chips { display: flex; gap: 5px; margin-top: 6px; }
-.fr-chips button { flex: 1; min-width: 0; height: 40px; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; font-family: var(--px); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fr-chips { flex: 1; min-width: 0; display: flex; gap: 5px; }
+.fr-chips button { position: relative; flex: 1; min-width: 0; height: 42px; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; font-family: var(--px); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .fr-chips button.g { box-shadow: inset 0 -4px 0 var(--tape); }
+.fr-chips button.p::after { content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .fr-chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: none; }
 .fr-chips button:active { transform: scale(.94); }
-.fdone { display: flex; gap: 8px; margin: 12px 0 10px; }
-.tg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fff; font-size: 14px; color: var(--ink); }
+.fdone { display: flex; gap: 8px; margin: 10px 0 8px; }
+.tg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fff; font-size: 14px; color: var(--ink); }
 .tg img { width: 26px; height: 26px; opacity: .45; filter: grayscale(.7); }
 .tg.on { background: var(--sky-soft); border-style: solid; font-weight: 700; }
 .tg.on img { opacity: 1; filter: none; }

@@ -586,9 +586,8 @@ function viewToday(root) {
   const frowHTML = (k) => {
     const v = stickerVal(e, k), g = goals[k], chips = CHIPS(k), pv = num(prevE?.[k]);
     const extra = v && !chips.includes(v);
-    return `<button type="button" class="fr-stk" data-more="${k}" aria-label="${esc(label(k))} 개수 직접 고르기">${img(sticker(k, 4))}</button>
-      <div class="fr-main"><div class="fr-top"><b>${esc(label(k))}</b><span class="muted">${[g ? `가이드 ${g}` : '', pv ? `지난번 ${pv}` : ''].filter(Boolean).join(' · ')}</span></div>
-        <div class="fr-chips">${chips.map((n) => `<button type="button" data-n="${n}" class="${n === v ? 'on' : ''} ${n === g ? 'g' : ''}">${n}</button>`).join('')}<button type="button" data-more="${k}" class="${extra ? 'on' : ''}" aria-label="다른 개수">${extra ? v : '…'}</button></div></div>`;
+    return `<button type="button" class="fr-stk" data-more="${k}" aria-label="${esc(label(k))} 개수 직접 고르기">${img(sticker(k, 4))}<b>${esc(label(k))}</b></button>
+      <div class="fr-chips">${chips.map((n) => `<button type="button" data-n="${n}" class="${n === v ? 'on' : ''} ${n === g ? 'g' : ''} ${n === pv ? 'p' : ''}">${n}</button>`).join('')}<button type="button" data-more="${k}" class="${extra ? 'on' : ''}" aria-label="다른 개수">${extra ? v : '…'}</button></div>`;
   };
   const tgHTML = (k) => {
     const n = (e.clean || []).length;
@@ -613,7 +612,7 @@ function viewToday(root) {
     </div>
 
     <div class="page">
-      <div class="row between"><p class="h-hand" style="margin:0">오늘 넣어준 것</p><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
+      <div class="row between"><p class="h-hand" style="margin:0">오늘 넣어준 것</p><span class="fr-legend">${st ? '<i class="lg-g"></i>가이드 ' : ''}<i class="lg-p"></i>지난번</span><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
       <div class="frows" id="foods">${FOOD.map((k) => `<div class="frow ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}">${frowHTML(k)}</div>`).join('')}</div>
       <div class="fdone">${['water', 'clean'].map((k) => `<button type="button" class="tg ${stickerVal(e, k) ? 'on' : ''}" data-tg="${k}">${tgHTML(k)}</button>`).join('')}</div>
       <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
@@ -687,6 +686,7 @@ function viewToday(root) {
     if (e.water) {
       await fly(sticker('water', 5), $('img', b), $('#mouth'), 44, 0);
       say(LINES.water); setMood('happy'); replay(gImg, 'hop'); awake = true; later(1200);
+      $('[data-act="water"]', root)?.closest('.todo')?.remove();
     } else say('물 기록을 뗐어요');
   });
   const pickClean = () => openSheet(`<h2 style="margin-top:0">오늘 한 청소</h2>

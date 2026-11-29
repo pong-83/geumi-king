@@ -23,7 +23,7 @@ const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
 
 /* ───────────────────────── 설정 ───────────────────────── */
 const SKEY = 'pg.settings';
-const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false };
+const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false, theme: 'simple' };
 let S = load();
 function load() {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch { return { ...defaults }; }
@@ -1541,6 +1541,9 @@ function openSettings() {
     ${S.pets.map((p) => `<div class="pet-row ${p.id === pet()?.id ? 'on' : ''}">${img(geumi('idle', 2))}<div class="grow"><b>${esc(p.name)}</b><div class="small muted">${esc(petAge(p))}</div></div><button type="button" class="btn sm white" data-edit="${p.id}">수정</button></div>`).join('')}
     <button type="button" class="btn sm white" id="addPet">+ 아이 추가</button>
 
+    <h3>화면 스타일</h3>
+    <div class="seg" id="themeSeg">${[['simple', '심플'], ['pixel', '픽셀 노트']].map(([k, l]) => `<button type="button" data-v="${k}" class="${S.theme === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+
     <h3>노션 연결</h3>
     <div class="box form">
       <label for="workerUrl" style="margin-top:0">워커 주소</label><input type="url" id="workerUrl" value="${esc(S.workerUrl)}" placeholder="https://geumi-log.coflauu.workers.dev">
@@ -1565,6 +1568,11 @@ function openSettings() {
     <div class="empty small">${img(geumi('happy', 3), '', 'width:63px;height:51px')}금이로그 · 기록은 이 폰에 먼저 저장되고 노션으로 옮겨져요.</div>
     <button type="button" class="btn block white" id="closeSheet">닫기</button>
   `, (sh) => {
+    $('#themeSeg', sh).onclick = (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      S.theme = b.dataset.v; saveSettings(); applyTheme();
+      $$('#themeSeg button', sh).forEach((x) => x.classList.toggle('on', x === b));
+    };
     $$('[data-edit]', sh).forEach((b) => b.onclick = () => openPetForm(S.pets.find((p) => p.id === b.dataset.edit)));
     $('#addPet', sh).onclick = () => openPetForm();
     $('#closeSheet', sh).onclick = closeSheet;
@@ -1638,6 +1646,10 @@ function openPetSwitch() {
   });
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = S.theme === 'pixel' ? 'pixel' : 'simple';
+  $('meta[name="theme-color"]')?.setAttribute('content', S.theme === 'pixel' ? '#d6e9f8' : '#f5f3ee');
+}
 function renderTop() {
   const p = pet();
   $('#petName').textContent = p?.name || '금이로그';
@@ -1647,6 +1659,7 @@ function renderTop() {
 /* ───────────────────────── 시작 ───────────────────────── */
 const TAB_ICONS = { today: () => sticker('milpro', 2), log: () => icon('log', 3), album: () => icon('album', 3), month: () => icon('month', 3), care: () => icon('care', 3) };
 async function boot() {
+  applyTheme();
   $$('.tab').forEach((a) => { $('img', a).src = TAB_ICONS[a.dataset.tab](); });
   $('#runnerImg').src = geumi('happy', 2);
   try {

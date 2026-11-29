@@ -721,6 +721,7 @@ function viewToday(root) {
         const b = ev.target.closest('button'); if (!b) return;
         e.wormType = b.dataset.v; $$('#amtWorm button', sh).forEach((x) => x.classList.toggle('on', x === b));
         $('span', btn).textContent = e.wormType;
+        $('h2', sh).textContent = `${e.wormType} 몇 마리?`;
       });
       $$('[data-n]', sh).forEach((b) => b.onclick = () => setAmount(k, +b.dataset.n, btn));
       const own = () => { const v = num($('#amtIn', sh).value); if (v != null) setAmount(k, v, btn); };

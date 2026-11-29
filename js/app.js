@@ -23,7 +23,7 @@ const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
 
 /* ───────────────────────── 설정 ───────────────────────── */
 const SKEY = 'pg.settings';
-const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false, theme: 'pixel' };
+const defaults = { workerUrl: '', appKey: '', maxVideoMB: 5, pets: [], petId: '', folders: [], careLocked: false, logHide: ['clean', 'photo'], logMore: false, theme: 'simple' };
 let S = load();
 function load() {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch { return { ...defaults }; }
@@ -1696,8 +1696,8 @@ function openPetSwitch() {
 }
 
 function applyTheme() {
-  document.documentElement.dataset.theme = S.theme === 'simple' ? 'simple' : 'pixel';
-  $('meta[name="theme-color"]')?.setAttribute('content', S.theme === 'simple' ? '#f5f3ee' : '#d6e9f8');
+  document.documentElement.dataset.theme = S.theme === 'pixel' ? 'pixel' : 'simple';
+  $('meta[name="theme-color"]')?.setAttribute('content', S.theme === 'pixel' ? '#d6e9f8' : '#f5f3ee');
 }
 function renderTop() {
   const p = pet();

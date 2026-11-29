@@ -149,10 +149,18 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .gt .face img { width: 42px; height: 34px; }
 .gt.pulse { animation: pop .35s ease; }
 /* 한눈에 칸에서 바로 입력 */
-.qfill { margin-top: 10px; min-height: 56px; justify-content: flex-start; gap: 10px; background: var(--tape); }
-.qfill img { width: 28px; height: 28px; }
-.qfill span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; font-size: 16px; }
-.qfill small { font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+.qfoods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+.qf { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.qf img { width: 28px; height: 28px; }
+.qf .ql { font-size: 10.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.qf input { width: 100%; text-align: center; border: 0; border-bottom: 2px solid var(--line); background: transparent; font-family: var(--px); font-size: 18px; min-height: 34px; outline: none; -moz-appearance: textfield; }
+.qf input::-webkit-inner-spin-button, .qf input::-webkit-outer-spin-button, .qw input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qf input::placeholder { color: var(--ink-3); }
+.qf input.bump { animation: bump .25s ease; }
+.qpm { display: flex; gap: 3px; margin-top: 4px; }
+.qpm button { width: 26px; height: 26px; border: 1.5px solid var(--line); background: #fff; border-radius: 4px; font-weight: 700; font-size: 15px; line-height: 1; padding: 0; box-shadow: 0 2px 0 var(--line); }
+.qpm button:active { transform: translateY(2px); box-shadow: none; }
+.qsame { margin-top: 6px; align-self: flex-start; min-height: 30px; font-size: 12px; padding: 2px 8px; }
 .gt button.k { border: 0; background: none; padding: 0; text-align: left; width: 100%; }
 .gt .k em { font-style: normal; color: var(--ink-3); }
 .qmoods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }

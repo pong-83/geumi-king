@@ -782,12 +782,14 @@ function viewLog(root) {
 
     <div class="page">
       <div class="sec-title"><span class="tape blue">${d0.getMonth() + 1}월 ${d0.getDate()}일 한눈에</span>${savedChip('savedLog')}</div>
-      ${lastFood || prevT != null || prevH != null ? `<button type="button" class="btn block qfill" id="quickFill">${img(sticker('milpro', 2))}<span>${lastFood && diffDays(date, lastFood.date) !== 1 ? `${mmdd(lastFood.date)}처럼` : '어제처럼'} 다 채우기<small>넣어준 양 · 온도 · 습도</small></span></button>` : ''}
       <div class="glance" id="glance">
-        <button type="button" class="gt wide" data-go="sec-food"><span class="k">넣어준 양<em>›</em></span><div class="foods" data-slot="food"></div></button>
+        <div class="gt wide"><button type="button" class="k" data-go="sec-food">넣어준 양<em>${st ? '흐린 숫자 = 가이드 ' : ''}›</em></button>
+          <div class="qfoods">${FOODS.map(([k, l, , step]) => `<div class="qf">${img(sticker(k, 3))}<span class="ql" ${k === 'worm' ? 'data-slot="wormL"' : ''}>${esc(k === 'fruit' ? '과일' : l)}</span>
+            <input type="number" inputmode="decimal" step="${step}" min="0" data-qf="${k}" placeholder="${st ? goalsFor(st)[k] ?? 0 : 0}" value="${e[k] ?? ''}" enterkeyhint="next" aria-label="${esc(l)}">
+            <span class="qpm"><button type="button" data-qd="-1" data-k="${k}" aria-label="${esc(l)} 빼기">−</button><button type="button" data-qd="1" data-k="${k}" aria-label="${esc(l)} 더하기">+</button></span></div>`).join('')}</div></div>
         <div class="gt"><button type="button" class="k" data-go="sec-mood">컨디션<em>›</em></button><div class="qmoods" data-slot="mood"></div></div>
         <div class="gt"><span class="k">몸무게</span><label class="qw"><input id="qWeight" type="number" inputmode="decimal" step="0.1" placeholder="${prevW != null ? `${prevW}` : '--'}" value="${e.weight ?? ''}" aria-label="몸무게"><span>g</span></label>
-          <button type="button" class="k" data-go="sec-env" style="margin-top:2px">온도 · 습도<em>›</em></button><span data-slot="env"></span></div>
+          <button type="button" class="k" data-go="sec-env" style="margin-top:2px">온도 · 습도<em>›</em></button><span data-slot="env"></span>${prevT != null || prevH != null ? '<button type="button" class="chip qsame" id="qSameEnv">지난번 그대로</button>' : ''}</div>
         <div class="gt wide"><span class="k">챙긴 것<b data-slot="checkN"></b></span><div class="chips qchips" data-slot="check"></div></div>
         <button type="button" class="gt" data-go="sec-clean" data-slot="clean"></button>
         <button type="button" class="gt" data-go="sec-photo" data-slot="photo"></button>
@@ -864,8 +866,9 @@ function viewLog(root) {
 
   const slot = (k) => $(`#glance [data-slot="${k}"]`);
   const renderGlance = (pulse) => {
-    slot('food').innerHTML = [['milpro', '밀프로'], ['fruchu', '후르츄'], ['worm', e.wormType || '웜'], ['iks', '익스'], ['fruit', '과일']]
-      .map(([k, l]) => `<div>${img(sticker(k, 3))}${e[k] ?? 0}<span>${esc(l)}</span></div>`).join('');
+    $$('#glance [data-qf]').forEach((inp) => { if (document.activeElement !== inp) inp.value = e[inp.dataset.qf] ?? ''; });
+    slot('wormL').textContent = e.wormType || '왁스웜';
+    const qs = $('#qSameEnv'); if (qs) qs.hidden = e.temp != null && e.humid != null;
     slot('mood').innerHTML = CONDS.map(([k]) => `<button type="button" class="${e.condition === k ? 'on' : ''}" data-mood="${k}" aria-pressed="${e.condition === k}">${img(geumi(MOOD_OF[k], 1))}<span>${k}</span></button>`).join('');
     const qw = $('#qWeight'); if (document.activeElement !== qw) qw.value = e.weight ?? '';
     slot('env').innerHTML = `<span class="v ${e.temp != null || e.humid != null ? '' : 'off'}">${e.temp ?? '--'}°C · ${e.humid ?? '--'}%</span>`;
@@ -877,7 +880,7 @@ function viewLog(root) {
     slot('photo').innerHTML = `<span class="k">사진 · 핸들링</span><span class="v ${n || e.handling ? '' : 'off'}">사진 ${n}장 · 핸들링 ${e.handling || 0}회</span>`;
     slot('memoQ').innerHTML = MEMO_QUICK.map((t) => `<button type="button" class="chip ${e.memo?.includes(t) ? 'on' : ''}" data-memo="${esc(t)}">${esc(t)}</button>`).join('');
     slot('memo').innerHTML = e.memo ? `<span class="v" style="font-family:var(--hand);font-size:18px;font-weight:400">${esc(e.memo.length > 60 ? e.memo.slice(0, 60) + '…' : e.memo)}</span>` : '';
-    if (pulse) { const t = { food: 'food', mood: 'mood', env: 'env', check: 'check', clean: 'clean', photo: 'photo', memo: 'memo' }[pulse]; const el = t && slot(t)?.closest('.gt'); if (el) replay(el, 'pulse'); }
+    if (pulse) { const t = { food: 'wormL', mood: 'mood', env: 'env', check: 'check', clean: 'clean', photo: 'photo', memo: 'memo' }[pulse]; const el = t && slot(t)?.closest('.gt'); if (el) replay(el, 'pulse'); }
   };
   const addMemo = (t) => {
     const ta = $('#f-memo');
@@ -993,14 +996,21 @@ function viewLog(root) {
     $$('#sec-food .stepper').forEach((s) => replay(s, 'bump'));
     save('food'); toast(`${mmdd(L.date)} 넣어준 양 그대로 채웠어요`);
   });
-  $('#quickFill')?.addEventListener('click', (ev) => {
-    if (lastFood) $('#fillLast').click();
-    if (prevT != null && e.temp == null) setVal('temp', prevT);
-    if (prevH != null && e.humid == null) setVal('humid', prevH);
+  $('#qSameEnv')?.addEventListener('click', () => $('#sameEnv').click());
+  const qIns = [...$$('#glance [data-qf]'), $('#qWeight')];
+  $$('#glance [data-qf]').forEach((inp, i) => {
+    inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); qIns[i + 1].focus(); } });
+    inp.addEventListener('input', () => { setVal(inp.dataset.qf, num(inp.value)); save('food'); });
+  });
+  $('#glance').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-qd]'); if (!b) return;
+    const k = b.dataset.k, step = k === 'iks' ? 0.5 : 1;
+    const v = Math.max(0, +((num(e[k]) || 0) + step * +b.dataset.qd).toFixed(1));
+    setVal(k, v || null);
+    const inp = $(`#glance [data-qf="${k}"]`); inp.value = v || ''; replay(inp, 'bump');
+    if (+b.dataset.qd > 0) { const [x, y] = center(b); burst(x, y, [sticker(k, 2)], 3); }
     save('food');
-    const [x, y] = center(ev.currentTarget); burst(x, y, [sticker('milpro', 2), sticker('fruchu', 2)], 6);
-    toast(`${lastFood ? mmdd(lastFood.date) : '지난번'} 그대로 채웠어요. 몸무게만 넣으면 돼요`);
-    setTimeout(() => $('#qWeight').focus(), 400);
   });
   $('#sameEnv')?.addEventListener('click', () => {
     if (prevT != null) setVal('temp', prevT);

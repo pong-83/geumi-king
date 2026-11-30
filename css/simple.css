@@ -381,3 +381,7 @@ html[data-theme="simple"] .fdone .tg.wbtn img { width: 20px; height: 20px; }
 html[data-theme="simple"] .fdone + .wbtn { margin-top: 0; }
 html[data-theme="simple"] .qchip { background: #fff; border: 1.5px solid var(--yl-line); box-shadow: none; color: var(--ink); }
 html[data-theme="simple"] .qchip.on { background: var(--yl-soft); border-color: #ffd664; }
+/* ── 중요하지 않은 칸은 연한 회색 테두리, 고른 것·주 버튼만 노랑 ── */
+html[data-theme="simple"] { --yl-line: #ebe7df; }
+html[data-theme="simple"] .chip, html[data-theme="simple"] .qchip { color: var(--ink-2); }
+html[data-theme="simple"] .chip.on, html[data-theme="simple"] .qchip.on { color: var(--ink); }

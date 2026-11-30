@@ -397,17 +397,11 @@ mark { background: linear-gradient(transparent 45%, #f5e98e 45%); color: inherit
 .foot-row b { font-weight: 500; user-select: all; min-width: 0; overflow-wrap: anywhere; }
 
 /* ── 인덱스 탭 ───────────────────── */
-.tabs { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 26px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--sky-soft); border-top: 2px solid var(--edge); flex-shrink: 0; }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--sky-soft); border-top: 2px solid var(--edge); flex-shrink: 0; }
 .tab { position: relative; border: 2px solid var(--line); background: var(--paper); min-height: 50px; padding: 6px 2px 4px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% 100%, 0 100%); transition: transform .2s, background .2s; white-space: nowrap; }
-.tab img { width: 20px; height: 20px; }
+.tab img { width: 22px; height: 22px; object-fit: contain; }
+.tab.on img { width: 34px; height: 28px; margin: -6px 0 0; }
 .tab.on { background: var(--tape); color: var(--ink); font-weight: 700; transform: translateY(-6px); }
-.runner { position: absolute; top: 2px; left: 0; width: 42px; height: 34px; transition: transform .55s cubic-bezier(.45,.05,.4,1); pointer-events: none; z-index: 2; }
-.runner img { width: 42px; height: 34px; }
-.runner.go img { animation: trot .14s steps(2) infinite; }
-.runner.left img { transform: scaleX(-1); }
-.runner.left.go img { animation-name: trotL; }
-@keyframes trot { 100% { transform: translateY(-4px); } }
-@keyframes trotL { 0% { transform: scaleX(-1); } 100% { transform: scaleX(-1) translateY(-4px); } }
 
 /* ── 설정 시트 ───────────────────── */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(31,42,61,.45); z-index: 70; }

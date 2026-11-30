@@ -338,21 +338,19 @@ const MOOD_OF = { 좋음: 'happy', 보통: 'idle', 주의: 'worry' };
 /* ───────────────────────── 라우터 · 인덱스 탭 ───────────────────────── */
 // 기록은 오늘 화면 한 곳에서: 예전 #/log 주소는 그날의 오늘 화면으로 보내요
 const routes = { today: viewToday, month: viewMonth, album: viewAlbum, care: viewCare };
-const TABS = Object.keys(routes);
 let routeState = { logDate: today(), month: monthKey(today()), q: '', folder: null, openSec: new Set() };
-let curTab = null, runT;
+let curTab = null;
 
-function placeRunner(name, animate) {
-  const tab = $(`.tab[data-tab="${name}"]`), runner = $('#runner');
-  if (!tab || !runner) return;
-  const x = tab.offsetLeft + tab.offsetWidth / 2 - 21;
-  const prev = runner._x == null ? x : runner._x;
-  runner.classList.toggle('left', x < prev);
-  if (animate && x !== prev) { runner.classList.add('go'); clearTimeout(runT); runT = setTimeout(() => runner.classList.remove('go'), 560); }
-  if (!animate) runner.style.transition = 'none';
-  runner.style.transform = `translateX(${x}px)`;
-  runner._x = x;
-  if (!animate) { void runner.offsetWidth; runner.style.transition = ''; }
+// 아래 탭: 지금 보고 있는 탭 아이콘이 금이로 바뀌어요
+const TAB_ICONS = { today: () => sticker('milpro', 2), album: () => icon('album', 3), month: () => icon('month', 3), care: () => icon('care', 3) };
+const TAB_MOOD = { today: 'happy', month: 'idle', album: 'happy', care: 'idle' };
+function paintTabs(name) {
+  $$('.tab').forEach((a) => {
+    const on = a.dataset.tab === name, im = $('img', a);
+    a.classList.toggle('on', on); a.toggleAttribute('aria-current', on);
+    im.src = on ? geumi(TAB_MOOD[a.dataset.tab] || 'happy', 2) : TAB_ICONS[a.dataset.tab]();
+    if (on && curTab !== name && curTab != null) replay(im, 'pop');
+  });
 }
 
 function route() {
@@ -362,15 +360,14 @@ function route() {
   if (name === 'log' && arg) routeState.logDate = arg;
   if (name === 'today') routeState.day = arg || null;
   const view = $('#view');
-  $$('.tab').forEach((a) => { const on = a.dataset.tab === name; a.classList.toggle('on', on); a.toggleAttribute('aria-current', on); });
-  const dir = curTab == null || curTab === name ? 0 : TABS.indexOf(name) > TABS.indexOf(curTab) ? 1 : -1;
-  placeRunner(name, curTab != null);
+  const moved = curTab != null && curTab !== name;
+  paintTabs(name);
   curTab = name;
   if (!pet()) { view.innerHTML = onboardingHTML(); bindOnboarding(); return; }
   routes[name](view);
-  if (dir) {
+  if (moved) {
     view.scrollTop = 0;
-    if (!reduced) view.animate([{ transform: `translateX(${50 * dir}%) rotate(${2 * dir}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.1)' });
+    if (!reduced) view.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
   }
 }
 
@@ -1326,7 +1323,7 @@ function viewAlbum(root) {
 
   root.innerHTML = `
     <div class="page">
-      <div class="sec-title"><span class="tape pink">${esc(p.name)} 앨범</span><span class="ex">${all.length} PHOTOS</span></div>
+      <div class="sec-title"><span class="tape pink">${esc(p.name)} 앨범</span><span class="small muted">사진 ${all.length}장</span></div>
       <div class="folders" id="folders">
         <button type="button" class="fd ${cur ? '' : 'on'}" data-f="">${fIcon}전체 <b>${all.length}</b></button>
         ${S.folders.map((f) => `<button type="button" class="fd ${cur === f ? 'on' : ''}" data-f="${esc(f)}">${fIcon}${esc(f)} <b>${all.filter((m) => m.folder === f).length}</b></button>`).join('')}
@@ -1334,7 +1331,7 @@ function viewAlbum(root) {
       </div>
       <form class="newfolder" id="newFolder" hidden><input id="folderName" maxlength="20" placeholder="폴더 이름 (예: 몸무게, 첫 핸들링)" aria-label="새 폴더 이름"><button class="btn sm">만들기</button></form>
       <div class="row" style="margin-top:12px">
-        <label class="btn blue grow" for="albumInput">${img(icon('camera', 2))}${cur ? `"${esc(cur)}"에 붙이기` : '오늘 사진 · 영상 붙이기'}</label>
+        <label class="btn grow" for="albumInput">${img(icon('camera', 2))}${cur ? `"${esc(cur)}"에 붙이기` : '오늘 사진 · 영상 붙이기'}</label>
         <input type="file" id="albumInput" accept="image/*,video/*" multiple hidden>
         ${connected() ? '<button type="button" class="btn sm white" id="pullAlbum">노션에서 불러오기</button>' : ''}
       </div>
@@ -1825,11 +1822,9 @@ function renderTop() {
 }
 
 /* ───────────────────────── 시작 ───────────────────────── */
-const TAB_ICONS = { today: () => sticker('milpro', 2), log: () => icon('log', 3), album: () => icon('album', 3), month: () => icon('month', 3), care: () => icon('care', 3) };
 async function boot() {
   applyTheme();
   $$('.tab').forEach((a) => { $('img', a).src = TAB_ICONS[a.dataset.tab](); });
-  $('#runnerImg').src = geumi('happy', 2);
   try {
     for (const e of await db.all('entries')) E.set(e.id, e);
     for (const m of await db.all('media')) M.set(m.id, m);
@@ -1844,12 +1839,10 @@ async function boot() {
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { $('.lightbox')?.remove(); closeSheet(); } });
   window.addEventListener('hashchange', route);
-  window.addEventListener('resize', () => placeRunner(curTab, false));
   window.addEventListener('online', syncPush);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncPush(); });
   renderTop();
   route();
-  requestAnimationFrame(() => placeRunner(curTab, false));
   syncPush();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

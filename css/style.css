@@ -515,3 +515,12 @@ input[type="date"]::-webkit-calendar-picker-indicator { margin: 0; }
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 input, select, textarea { font-size: max(16px, 1em); }
 .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.dpeek { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.dpeek:empty { display: none; }
+.dp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.dp-head b { font-size: 15px; }
+.dp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 6px 0; font-size: 14px; }
+.dp-row span { color: var(--ink-3); font-size: 13px; }
+.dp-row p { margin: 0; color: var(--ink); line-height: 1.45; word-break: keep-all; }
+.cal .cell.sel { box-shadow: inset 0 0 0 2px #ffd664; background: #fff6d6; border-radius: 12px; }

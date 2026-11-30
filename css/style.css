@@ -173,6 +173,20 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .tmemo { margin: 10px 0 0; padding: 8px 10px; background: var(--sky-soft); border-radius: 10px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
 .tacts { display: flex; gap: 8px; margin-top: 10px; }
 .tacts .btn { flex: 1; justify-content: center; }
+.fgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.ftile { background: none; border: 0; border-radius: 12px; padding: 6px 0 5px; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--ink-2); min-width: 0; transition: background .15s; }
+.ftile img { width: 30px; height: 30px; opacity: .35; filter: grayscale(.7); transition: opacity .2s, filter .2s; }
+.ftile.on img { opacity: 1; filter: none; }
+.ftile span { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.ftile b { font-family: var(--px); font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ftile.on b { color: var(--ink); }
+.ftile.sel { background: var(--sky-soft); color: var(--ink); }
+.fstrip { margin-top: 6px; }
+.fs-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+.fs-top span { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-2); }
+.fs-top i { display: inline-block; margin-left: 6px; }
+.fs-top .lg-g { width: 12px; height: 4px; border-radius: 2px; background: var(--tape); }
+.fs-top .lg-p { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .fdone { display: flex; gap: 8px; margin: 10px 0 8px; }
 .tg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fff; font-size: 14px; color: var(--ink); }
 .tg img { width: 26px; height: 26px; opacity: .45; filter: grayscale(.7); }

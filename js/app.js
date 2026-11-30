@@ -584,12 +584,19 @@ function viewToday(root) {
     const c = goals[k] || num(prevE?.[k]) || (k === 'milpro' ? 12 : 10);
     return [c - 2, c - 1, c, c + 1, c + 2].filter((n) => n > 0);
   };
-  const frowHTML = (k) => {
+  // 먹이: 스티커 한 줄 + 고른 먹이의 숫자만 아래에 펼치기
+  const unitOf = (k) => (k === 'worm' ? '마리' : '개');
+  const tileHTML = (k) => {
+    const v = stickerVal(e, k);
+    return `${img(sticker(k, 4))}<span>${esc(label(k))}</span><b>${v || '–'}</b>`;
+  };
+  const stripHTML = (k) => {
     const v = stickerVal(e, k), g = goals[k], chips = CHIPS(k), pv = num(prevE?.[k]);
     const extra = v && !chips.includes(v);
-    return `<button type="button" class="fr-stk" data-more="${k}" aria-label="${esc(label(k))} 개수 직접 고르기">${img(sticker(k, 4))}<b>${esc(label(k))}</b></button>
+    return `<div class="fs-top"><b>${esc(label(k))} 몇 ${unitOf(k)}?</b><span>${[g ? `<i class="lg-g"></i>가이드 ${g}` : '', pv ? `<i class="lg-p"></i>지난번 ${pv}` : ''].filter(Boolean).join('')}</span></div>
       <div class="fr-chips">${chips.map((n) => `<button type="button" data-n="${n}" class="${n === v ? 'on' : ''} ${n === g ? 'g' : ''} ${n === pv ? 'p' : ''}">${n}</button>`).join('')}<button type="button" data-more="${k}" class="${extra ? 'on' : ''}" aria-label="다른 개수">${extra ? v : '…'}</button></div>`;
   };
+  let sel = FOOD.find((k) => !stickerVal(e, k)) ?? null;
   const tgHTML = (k) => {
     const n = (e.clean || []).length;
     return k === 'water'
@@ -616,8 +623,9 @@ function viewToday(root) {
     </div>
 
     <div class="page">
-      <div class="row between"><p class="h-hand" style="margin:0">${isToday ? '오늘 ' : ''}넣어준 것</p><span class="fr-legend">${st ? '<i class="lg-g"></i>가이드 ' : ''}<i class="lg-p"></i>지난번</span><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
-      <div class="frows" id="foods">${FOOD.map((k) => `<div class="frow ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}">${frowHTML(k)}</div>`).join('')}</div>
+      <div class="row between"><p class="h-hand" style="margin:0">${isToday ? '오늘 ' : ''}넣어준 것</p><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
+      <div id="foods"><div class="fgrid">${FOOD.map((k) => `<button type="button" class="ftile ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}" data-k="${k}" aria-label="${esc(label(k))}">${tileHTML(k)}</button>`).join('')}</div>
+        <div class="fstrip" id="fstrip" hidden></div></div>
       <div class="fdone">${['water', 'clean'].map((k) => `<button type="button" class="tg ${stickerVal(e, k) ? 'on' : ''}" data-tg="${k}">${tgHTML(k)}</button>`).join('')}</div>
       <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
     </div>
@@ -665,7 +673,8 @@ function viewToday(root) {
 
   const refreshRow = (k, animate) => {
     const row = $('#fr-' + k) || $(`[data-tg="${k}"]`);
-    row.innerHTML = FOOD.includes(k) ? frowHTML(k) : tgHTML(k);
+    row.innerHTML = FOOD.includes(k) ? tileHTML(k) : tgHTML(k);
+    if (FOOD.includes(k) && sel === k) $('#fstrip').innerHTML = stripHTML(k);
     row.classList.toggle('on', !!stickerVal(e, k));
     if (animate) { replay($('img', row), 'stampin'); replay($('.fr-chips .on', row), 'pop'); }
     const fsN = feedState(e, goals), pct = fsN.goal ? Math.round((fsN.fed / fsN.goal) * 100) : 0;
@@ -686,12 +695,23 @@ function viewToday(root) {
   };
 
   // 먹이: 줄마다 숫자 한 번 누르면 끝. 같은 숫자를 다시 누르면 떼기, …는 다른 개수
+  const paintSel = () => {
+    $$('.ftile', root).forEach((x) => x.classList.toggle('sel', x.dataset.k === sel));
+    const strip = $('#fstrip'); strip.hidden = !sel;
+    if (sel) { strip.innerHTML = stripHTML(sel); replay(strip, 'pop'); }
+  };
+  paintSel();
   $('#foods').addEventListener('click', (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
-    const row = b.closest('.frow'), k = row.id.slice(3);
-    if (b.dataset.more != null) return pickAmount(k, row);
-    const n = +b.dataset.n;
-    setAmount(k, n === stickerVal(e, k) ? 0 : n, row);
+    const tile = ev.target.closest('.ftile');
+    if (tile) { sel = sel === tile.dataset.k ? null : tile.dataset.k; return paintSel(); }
+    const b = ev.target.closest('#fstrip button'); if (!b || !sel) return;
+    const k = sel, t = $('#fr-' + k);
+    if (b.dataset.more != null) return pickAmount(k, t);
+    const n = +b.dataset.n, v = n === stickerVal(e, k) ? 0 : n;
+    // 고르면 아직 안 적은 다음 먹이로 넘어가요
+    if (v) sel = FOOD.slice(FOOD.indexOf(k) + 1).find((x) => !stickerVal(e, x)) ?? null;
+    setAmount(k, v, t);
+    paintSel();
   });
 
   // 물 · 청소
@@ -1526,7 +1546,7 @@ function viewMonth(root) {
           return `<button type="button" class="cell ${has ? 'has' : ''} ${d === t ? 'today' : ''} ${d > t ? 'future' : ''}" data-d="${d}" aria-label="${fmtDate(d)}"${d > t ? ' disabled' : ''}><span>${i + 1}</span><span class="dots">${dots.map((k) => `<i class="${k}"></i>`).join('')}</span></button>`;
         }).join('')}
       </div>
-      <div class="legend cal-legend"><span><i class="sw"></i>기록한 날</span><span><i class="full"></i>식단 다 채움</span><span><i class="photo"></i>사진</span><span><i class="worry"></i>주의</span></div>
+      <div class="legend cal-legend"><span class="lg-has"><i class="sw"></i>기록한 날</span><span><i class="full"></i>식단 다 채움</span><span><i class="photo"></i>사진</span><span><i class="worry"></i>주의</span></div>
       <p class="small muted no-print" style="margin:6px 0 0">날짜를 누르면 그날 기록을 고칠 수 있어요</p>
     </div>
 

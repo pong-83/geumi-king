@@ -207,3 +207,28 @@ html[data-theme="simple"] .btn.sm { min-height: 34px; }
 html[data-theme="simple"] .tab span { letter-spacing: -.01em; }
 html[data-theme="simple"] .tab.on span { color: var(--ink); font-weight: 700; }
 html[data-theme="simple"] .tab.on img { filter: drop-shadow(0 2px 3px rgba(20, 24, 32, .15)); }
+
+/* 박스 줄이기: 채운 칸 대신 글자와 점 */
+html[data-theme="simple"] .ftile.sel { background: var(--soft); }
+html[data-theme="simple"] .ftile b { font-family: var(--sans); font-weight: 700; }
+html[data-theme="simple"] .fdone { gap: 0; margin: 12px 0 6px; border-top: 1px solid #f2efe9; padding-top: 6px; }
+html[data-theme="simple"] .tg { background: transparent; justify-content: flex-start; padding: 0 4px; height: 40px; }
+html[data-theme="simple"] .tg.on { background: transparent; }
+html[data-theme="simple"] .tg.on span::after { content: " ✓"; color: var(--sky); }
+html[data-theme="simple"] .weight { background: transparent; border-top: 1px solid #f2efe9; border-radius: 0; padding: 4px 4px 0; }
+html[data-theme="simple"] .tmoods { gap: 6px; }
+html[data-theme="simple"] .tmoods button { background: transparent; }
+html[data-theme="simple"] .tmoods button.on { background: var(--tape); }
+html[data-theme="simple"] .tenv .qw { background: transparent; border-bottom: 1px solid var(--edge); border-radius: 0; padding: 0 2px; }
+html[data-theme="simple"] .tmemo { background: transparent; padding: 0; color: var(--ink-2); }
+html[data-theme="simple"] .tacts .btn.white { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
+html[data-theme="simple"] .hrow button { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
+html[data-theme="simple"] .cell, html[data-theme="simple"] .cell.has { background: transparent; }
+html[data-theme="simple"] .cell:not(.has) { color: #c3c7ce; }
+html[data-theme="simple"] .cell.today { background: transparent; }
+html[data-theme="simple"] .cal-legend .lg-has { display: none; }
+html[data-theme="simple"] .mstats { gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html[data-theme="simple"] .mstats div { background: transparent; padding: 6px 0; border-radius: 0; text-align: center; align-items: center; }
+html[data-theme="simple"] .mstats div + div { border-left: 1px solid #f2efe9; }
+html[data-theme="simple"] .mstats b { font-size: 16px; }
+html[data-theme="simple"] .mstats span { font-size: 11px; }

@@ -363,3 +363,21 @@ html[data-theme="simple"] .btn.primary, html[data-theme="simple"] .btn.sm.primar
 html[data-theme="simple"] .btn.primary:active, html[data-theme="simple"] #wOk:active { background: #ffd95c; }
 html[data-theme="simple"] .page > .row .btn { min-height: 48px; }
 html[data-theme="simple"] .btn:not(.white):not(.sm), html[data-theme="simple"] label.btn:not(.white) { background: #ffe58f; color: var(--ink); }
+
+/* ── 회색 박스 대신 흰 바탕 + 파스텔 노랑 선 ── */
+html[data-theme="simple"] { --yl-line: #ffe49a; --yl-soft: #fff6d6; }
+html[data-theme="simple"] .btn.white, html[data-theme="simple"] .btn.sm:not(.primary), html[data-theme="simple"] .todo .btn.sm, html[data-theme="simple"] #tSame, html[data-theme="simple"] .tacts .btn, html[data-theme="simple"] .tacts .btn.white,
+html[data-theme="simple"] .chip, html[data-theme="simple"] .tenv .qw, html[data-theme="simple"] .hrow button, html[data-theme="simple"] .fold-wide {
+  background: #fff; border: 1.5px solid var(--yl-line); box-shadow: none; color: var(--ink); }
+html[data-theme="simple"] .chip.on { background: var(--yl-soft); border-color: #ffd664; color: var(--ink); }
+html[data-theme="simple"] .btn.white:active, html[data-theme="simple"] .chip:active, html[data-theme="simple"] .hrow button:active { background: var(--yl-soft); }
+html[data-theme="simple"] .fdone { display: block; margin: 0; }
+html[data-theme="simple"] .fdone .tg.wbtn { width: 100%; height: auto; min-height: 44px; background: transparent; border: 0; border-top: 1px solid #f2efe9; border-radius: 0; padding: 0 2px; justify-content: flex-start; gap: 8px; color: var(--ink-2); }
+html[data-theme="simple"] .fdone .tg.wbtn span { flex: 1; text-align: left; }
+html[data-theme="simple"] .fdone .tg.wbtn b { font-weight: 700; color: var(--ink-3); font-size: 14px; }
+html[data-theme="simple"] .fdone .tg.wbtn.on b { color: var(--ink); }
+html[data-theme="simple"] .fdone .tg.wbtn b::after { content: " ›"; color: var(--ink-3); }
+html[data-theme="simple"] .fdone .tg.wbtn img { width: 20px; height: 20px; }
+html[data-theme="simple"] .fdone + .wbtn { margin-top: 0; }
+html[data-theme="simple"] .qchip { background: #fff; border: 1.5px solid var(--yl-line); box-shadow: none; color: var(--ink); }
+html[data-theme="simple"] .qchip.on { background: var(--yl-soft); border-color: #ffd664; }

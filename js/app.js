@@ -612,7 +612,7 @@ function viewToday(root) {
     const n = (e.clean || []).length;
     return k === 'water'
       ? `${img(sticker('water', 3))}<span>${e.water ? '물 갈았어요' : '물 갈기'}</span>`
-      : `${img(sticker('clean', 3))}<span>${n ? `청소 ${n}개 했어요` : '청소'}</span>`;
+      : `${img(sticker('clean', 2))}<span>청소</span><b>${n ? `${n}개 했어요` : '기록'}</b>`;
   };
   const prevT = petEntries(p).find((x) => x.date < t && x.temp != null)?.temp;
   const prevH = petEntries(p).find((x) => x.date < t && x.humid != null)?.humid;
@@ -635,7 +635,7 @@ function viewToday(root) {
       <div class="row between"><p class="h-hand" style="margin:0">${isToday ? '오늘 ' : ''}넣어준 것</p><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
       <div id="foods"><div class="fgrid">${FOOD.map((k) => `<button type="button" class="ftile ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}" data-k="${k}" aria-label="${esc(label(k))}">${tileHTML(k)}</button>`).join('')}</div>
         <div class="fstrip" id="fstrip" hidden></div></div>
-      <div class="fdone">${['water', 'clean'].map((k) => `<button type="button" class="tg ${stickerVal(e, k) ? 'on' : ''}" data-tg="${k}">${tgHTML(k)}</button>`).join('')}</div>
+      <div class="fdone"><button type="button" class="tg wbtn ${stickerVal(e, 'clean') ? 'on' : ''}" data-tg="clean">${tgHTML('clean')}</button></div>
       <button type="button" class="weight wbtn ${e.weight != null ? 'on' : ''}" id="wtToday" aria-label="몸무게 고르기">${img(icon('scale', 2))}<span>몸무게</span><b id="wtVal">${e.weight != null ? `${e.weight}g` : '재기'}</b></button>
     </div>
 
@@ -647,7 +647,7 @@ function viewToday(root) {
         <label class="qw"><input id="tHumid" type="number" inputmode="numeric" placeholder="${prevH ?? '습도'}" value="${e.humid ?? ''}" aria-label="습도"><span>%</span></label>
         ${(prevT != null || prevH != null) && (e.temp == null || e.humid == null) ? '<button type="button" class="btn sm" id="tSame">지난번 그대로</button>' : ''}
       </div></div>
-      <div class="frm"><span class="frm-l">챙긴 것</span><div class="chips tchips">${CHECKS.filter(([k]) => k !== 'water').map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="frm"><span class="frm-l">챙긴 것</span><div class="chips tchips">${CHECKS.map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}">${esc(l)}</button>`).join('')}</div></div>
       <div class="frm"><span class="frm-l">핸들링</span><div class="hrow"><button type="button" data-hd="-1" aria-label="핸들링 빼기">−</button><b id="hdN">${e.handling || 0}</b><span>회</span><button type="button" data-hd="1" aria-label="핸들링 더하기">+</button></div></div>
       <div class="frm"><span class="frm-l">메모</span><div><div class="chips tchips">${MEMO_QUICK.map((m) => `<button type="button" class="chip ${(e.memo || '').includes(m) ? 'on' : ''}" data-memo="${esc(m)}">${esc(m)}</button>`).join('')}</div>
       <p class="tmemo" id="tMemo"${e.memo ? '' : ' hidden'}>${esc(e.memo || '')}</p></div></div>
@@ -682,6 +682,7 @@ function viewToday(root) {
 
   const refreshRow = (k, animate) => {
     const row = $('#fr-' + k) || $(`[data-tg="${k}"]`);
+    if (!row) { const c = $(`[data-chk="${k}"]`); if (c) c.classList.toggle('on', !!stickerVal(e, k)); return; }
     row.innerHTML = FOOD.includes(k) ? tileHTML(k) : tgHTML(k);
     row.classList.toggle('on', !!stickerVal(e, k));
     if (animate) { replay($('img', row), 'stampin'); replay($('.fr-chips .on', row), 'pop'); }
@@ -932,6 +933,7 @@ function viewToday(root) {
       if (k.startsWith('supp:')) { const n = k.slice(5), s0 = e.supp || []; e.supp = s0.includes(n) ? s0.filter((x) => x !== n) : [...s0, n]; }
       else e[k] = !e[k];
       c.classList.toggle('on', isChecked(e, k));
+      if (k === 'water' && e.water) $('[data-act="water"]', root)?.closest('.todo')?.remove();
       return saveSoon();
     }
     const hd = ev.target.closest('[data-hd]');

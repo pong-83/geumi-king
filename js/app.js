@@ -551,8 +551,9 @@ function stickerVal(e, k) {
 }
 function feedState(e, goals) {
   let fed = 0, goal = 0;
-  for (const [k, g] of Object.entries(goals)) { if (!g) continue; fed += Math.min(stickerVal(e, k), g); goal += g; }
-  return { fed, goal, full: goal > 0 && fed >= goal };
+  // 먹이마다 같은 비중: 가이드의 몇 %를 채웠는지 평균 (밀프로처럼 개수 많은 먹이가 다 차지하지 않게)
+  for (const [k, g] of Object.entries(goals)) { if (!g) continue; fed += Math.min(stickerVal(e, k) / g, 1); goal += 1; }
+  return { fed, goal, full: goal > 0 && fed >= goal - 1e-9 };
 }
 
 function viewToday(root) {

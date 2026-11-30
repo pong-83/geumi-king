@@ -591,11 +591,21 @@ function viewToday(root) {
     const v = stickerVal(e, k);
     return `${img(sticker(k, 4))}<span>${esc(label(k))}</span><b>${v || '–'}</b>`;
   };
+  // 개수 고르기: 숫자를 좌우로 밀어서 가운데 온 숫자가 붙어요
+  const HP = 56;
+  const stepOf = (k) => (k === 'iks' ? 0.5 : 1);
+  const valsOf = (k) => {
+    const g = goals[k] || 0, max = k === 'worm' ? 30 : k === 'iks' ? 5 : k === 'fruit' ? 10 : Math.max(30, Math.ceil(g * 2));
+    return [...Array(Math.round(max / stepOf(k)) + 1)].map((_, i) => +(i * stepOf(k)).toFixed(1));
+  };
   const stripHTML = (k) => {
-    const v = stickerVal(e, k), g = goals[k], chips = CHIPS(k), pv = num(prevE?.[k]);
-    const extra = v && !chips.includes(v);
-    return `<div class="fs-top"><b>${esc(label(k))} 몇 ${unitOf(k)}?</b><span>${[g ? `<i class="lg-g"></i>가이드 ${g}` : '', pv ? `<i class="lg-p"></i>지난번 ${pv}` : ''].filter(Boolean).join('')}</span></div>
-      <div class="fr-chips">${chips.map((n) => `<button type="button" data-n="${n}" class="${n === v ? 'on' : ''} ${n === g ? 'g' : ''} ${n === pv ? 'p' : ''}">${n}</button>`).join('')}<button type="button" data-more="${k}" class="${extra ? 'on' : ''}" aria-label="다른 개수">${extra ? v : '…'}</button></div>`;
+    const g = goals[k], pv = num(prevE?.[k]), vals = valsOf(k);
+    return `<div class="fs-panel">
+      <div class="fs-top"><b>${esc(label(k))} 몇 ${unitOf(k)}?</b><span>${[g ? `<i class="lg-g"></i>가이드 ${g}` : '', pv ? `<i class="lg-p"></i>지난번 ${pv}` : ''].filter(Boolean).join('')}</span></div>
+      ${k === 'worm' ? `<div class="seg fs-worm">${WORMS.map((x) => `<button type="button" data-wt="${x}" class="${(e.wormType || '왁스웜') === x ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}
+      <div class="hp-wrap"><div class="hpick" id="hpick">${vals.map((n) => `<button type="button" data-n="${n}" class="${n === g ? 'g' : ''} ${n === pv ? 'p' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="fs-foot"><span class="small muted" id="hpHint"></span><button type="button" class="btn sm" id="hpNext">${FOOD.indexOf(k) === FOOD.length - 1 ? '다 했어요' : '다음 ›'}</button></div>
+    </div>`;
   };
   let sel = FOOD.find((k) => !stickerVal(e, k)) ?? null;
   const tgHTML = (k) => {
@@ -612,7 +622,7 @@ function viewToday(root) {
   root.innerHTML = `
     <div class="page today-hero">
       <div class="today-head"><span class="daynav"><button type="button" class="dn" id="dPrev" aria-label="전날">‹</button><span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span><button type="button" class="dn" id="dNext" aria-label="다음날"${isToday ? ' disabled' : ''}>›</button></span>
-        <span class="small muted">${[w != null ? `생후 ${w}주` : '', together ? `함께 ${together}일` : '', streak > 1 ? `${streak}일 연속` : ''].filter(Boolean).join(' · ')}</span></div>
+        <span class="small muted">${[w != null ? `생후 ${w}주` : '', together ? `함께 ${together}일` : ''].filter(Boolean).join(' · ')}</span></div>
       <div class="th-row">
         <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
         <div class="grow">
@@ -675,7 +685,6 @@ function viewToday(root) {
   const refreshRow = (k, animate) => {
     const row = $('#fr-' + k) || $(`[data-tg="${k}"]`);
     row.innerHTML = FOOD.includes(k) ? tileHTML(k) : tgHTML(k);
-    if (FOOD.includes(k) && sel === k) $('#fstrip').innerHTML = stripHTML(k);
     row.classList.toggle('on', !!stickerVal(e, k));
     if (animate) { replay($('img', row), 'stampin'); replay($('.fr-chips .on', row), 'pop'); }
     const fsN = feedState(e, goals), pct = fsN.goal ? Math.round((fsN.fed / fsN.goal) * 100) : 0;
@@ -696,23 +705,60 @@ function viewToday(root) {
   };
 
   // 먹이: 줄마다 숫자 한 번 누르면 끝. 같은 숫자를 다시 누르면 떼기, …는 다른 개수
+  let hpT, hpUser = false;
+  const hpAt = (hp) => Math.max(0, Math.round(hp.scrollLeft / HP));
+  const hpMark = () => {
+    const hp = $('#hpick'); if (!hp || !sel) return;
+    const i = hpAt(hp), v = +hp.children[i]?.dataset.n, cur = stickerVal(e, sel);
+    [...hp.children].forEach((c, j) => c.classList.toggle('mid', j === i));
+    hp.classList.toggle('set', cur === v && cur > 0);
+    $('#hpHint').textContent = cur === v && cur > 0 ? `${v}${unitOf(sel)} 붙였어요` : v ? '가운데 숫자를 누르거나 밀어서 멈추면 붙어요' : '0이면 기록을 떼요';
+  };
+  const hpCommit = () => {
+    const hp = $('#hpick'); if (!hp || !sel || !hpUser) return;
+    hpUser = false;
+    const v = +hp.children[hpAt(hp)].dataset.n;
+    if (v !== stickerVal(e, sel)) setAmount(sel, v, $('#fr-' + sel)).then(hpMark);
+    else hpMark();
+  };
   const paintSel = () => {
     $$('.ftile', root).forEach((x) => x.classList.toggle('sel', x.dataset.k === sel));
     const strip = $('#fstrip'); strip.hidden = !sel;
-    if (sel) { strip.innerHTML = stripHTML(sel); replay(strip, 'pop'); }
+    if (!sel) return;
+    strip.innerHTML = stripHTML(sel); replay(strip, 'pop');
+    const hp = $('#hpick'), vals = valsOf(sel), cur = stickerVal(e, sel);
+    const start = cur || num(prevE?.[sel]) || goals[sel] || 0;
+    hpUser = false;
+    hp.scrollLeft = Math.max(0, vals.indexOf(vals.reduce((a, b) => (Math.abs(b - start) < Math.abs(a - start) ? b : a), 0))) * HP;
+    hpMark();
+    const touch = () => { hpUser = true; };
+    for (const ev of ['pointerdown', 'touchstart', 'wheel']) hp.addEventListener(ev, touch, { passive: true });
+    hp.addEventListener('scroll', () => { requestAnimationFrame(hpMark); clearTimeout(hpT); hpT = setTimeout(hpCommit, 160); }, { passive: true });
   };
   paintSel();
   $('#foods').addEventListener('click', (ev) => {
     const tile = ev.target.closest('.ftile');
     if (tile) { sel = sel === tile.dataset.k ? null : tile.dataset.k; return paintSel(); }
-    const b = ev.target.closest('#fstrip button'); if (!b || !sel) return;
-    const k = sel, t = $('#fr-' + k);
-    if (b.dataset.more != null) return pickAmount(k, t);
-    const n = +b.dataset.n, v = n === stickerVal(e, k) ? 0 : n;
-    // 고르면 아직 안 적은 다음 먹이로 넘어가요
-    if (v) sel = FOOD.slice(FOOD.indexOf(k) + 1).find((x) => !stickerVal(e, x)) ?? null;
-    setAmount(k, v, t);
-    paintSel();
+    if (!sel) return;
+    const k = sel;
+    const wt = ev.target.closest('[data-wt]');
+    if (wt) {
+      e.wormType = wt.dataset.v || wt.dataset.wt; putEntry(e);
+      $$('[data-wt]', root).forEach((x) => x.classList.toggle('on', x === wt));
+      $('#fr-worm').innerHTML = tileHTML('worm'); $('.fs-top b', root).textContent = `${e.wormType} 몇 마리?`;
+      return;
+    }
+    if (ev.target.closest('#hpNext')) {
+      sel = FOOD[FOOD.indexOf(k) + 1] ?? null;
+      return paintSel();
+    }
+    const nb = ev.target.closest('#hpick [data-n]');
+    if (nb) {
+      const hp = $('#hpick'), i = [...hp.children].indexOf(nb);
+      hpUser = true;
+      if (hpAt(hp) === i) { clearTimeout(hpT); hpCommit(); }
+      else hp.scrollTo({ left: i * HP, behavior: 'smooth' });
+    }
   });
 
   // 물 · 청소

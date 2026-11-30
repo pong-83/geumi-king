@@ -279,3 +279,26 @@ html[data-theme="simple"] .wbtn.on b { color: var(--ink); }
 html[data-theme="simple"] .wsel { background: var(--soft); }
 html[data-theme="simple"] .wheel > div { font-family: var(--sans); }
 html[data-theme="simple"] .wdot, html[data-theme="simple"] .wunit { font-family: var(--sans); }
+
+/* ── 개수 고르기 패널 ── */
+html[data-theme="simple"] .fs-panel { background: var(--soft); }
+html[data-theme="simple"] .ftile.sel::before { border-bottom-color: var(--soft); }
+html[data-theme="simple"] .ftile.sel::after { display: none; }
+html[data-theme="simple"] .ftile.sel { background: transparent; }
+html[data-theme="simple"] .ftile.sel b, html[data-theme="simple"] .ftile.sel span { color: var(--ink); }
+
+/* ── 버튼 하나로 통일: 회색 바탕, 둥근 모서리 12, 높이 44(작은 것 36), 아이콘 + 글자 ── */
+html[data-theme="simple"] .btn, html[data-theme="simple"] .btn.white, html[data-theme="simple"] .tg, html[data-theme="simple"] .tacts .btn, html[data-theme="simple"] #tSame, html[data-theme="simple"] .wbtn, html[data-theme="simple"] .fold-wide, html[data-theme="simple"] label.btn {
+  min-height: 44px; height: auto; border-radius: 12px; border: 0; box-shadow: none; background: var(--soft); color: var(--ink);
+  font-family: var(--sans); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; text-decoration: none; }
+html[data-theme="simple"] .btn.sm, html[data-theme="simple"] #tSame, html[data-theme="simple"] .todo .btn.sm { min-height: 36px; border-radius: 10px; font-size: 13px; padding: 0 12px; }
+html[data-theme="simple"] .btn:not(.white):not(.sm), html[data-theme="simple"] #wOk, html[data-theme="simple"] #memoOk, html[data-theme="simple"] #cleanOk, html[data-theme="simple"] label.btn:not(.white) { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .btn.sm:not(.white) { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .btn img, html[data-theme="simple"] .tg img { width: 18px; height: 18px; opacity: 1; filter: none; }
+html[data-theme="simple"] .tg.on { background: var(--sky-soft); color: var(--ink); }
+html[data-theme="simple"] .tg.on span::after { content: ""; }
+html[data-theme="simple"] .fdone, html[data-theme="simple"] .tacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; padding: 0; margin: 12px 0 8px; }
+html[data-theme="simple"] .wbtn { width: 100%; justify-content: flex-start; margin: 0; border-top: 0; }
+html[data-theme="simple"] .wbtn span { flex: 1; text-align: left; }
+html[data-theme="simple"] .wbtn i { display: none; }
+html[data-theme="simple"] .hrow button { width: 36px; height: 36px; border-radius: 10px; background: var(--soft); box-shadow: none; }

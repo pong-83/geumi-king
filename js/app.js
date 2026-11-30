@@ -617,7 +617,6 @@ function viewToday(root) {
   const prevT = petEntries(p).find((x) => x.date < t && x.temp != null)?.temp;
   const prevH = petEntries(p).find((x) => x.date < t && x.humid != null)?.humid;
   const nMedia = mediaFor(e.id).length;
-  const pct0 = fs0.goal ? Math.round((fs0.fed / fs0.goal) * 100) : 0;
 
   root.innerHTML = `
     <div class="page today-hero">
@@ -626,8 +625,7 @@ function viewToday(root) {
       <div class="th-row">
         <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
         <div class="grow">
-          <div class="bubble th-bubble" id="bubble">${!isToday ? `${diffDays(today(), t) === 1 ? '어제' : mmdd(t)} 기록을 고치는 중이에요` : sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘 준 만큼 숫자만 눌러 줘요'}</div>
-          ${fs0.goal ? `<div class="feedbar"><i id="feedFill" style="width:${Math.min(100, pct0)}%"></i></div><span class="small muted" id="corePct">식단 ${pct0}%</span>` : ''}
+          <div class="bubble th-bubble" id="bubble">${!isToday ? `${diffDays(today(), t) === 1 ? '어제' : mmdd(t)} 기록을 고치는 중이에요` : sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘 준 만큼 숫자를 밀어서 골라 줘요'}</div>
         </div>
       </div>
       <div class="stamp-done" id="doneStamp" ${fs0.full ? '' : 'hidden'}><span>참 잘</span><span>했어요</span></div>
@@ -687,9 +685,6 @@ function viewToday(root) {
     row.innerHTML = FOOD.includes(k) ? tileHTML(k) : tgHTML(k);
     row.classList.toggle('on', !!stickerVal(e, k));
     if (animate) { replay($('img', row), 'stampin'); replay($('.fr-chips .on', row), 'pop'); }
-    const fsN = feedState(e, goals), pct = fsN.goal ? Math.round((fsN.fed / fsN.goal) * 100) : 0;
-    const f = $('#feedFill'); if (f) f.style.width = Math.min(100, pct) + '%';
-    const cp = $('#corePct'); if (cp) cp.textContent = `식단 ${pct}%`;
   };
   const checkFull = (wasFull) => {
     

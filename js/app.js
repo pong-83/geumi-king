@@ -1615,7 +1615,7 @@ function viewMonth(root) {
         }).join('')}
       </div>
       <div class="legend cal-legend"><span class="lg-has"><i class="sw"></i>기록한 날</span><span><i class="full"></i>식단 다 채움</span><span><i class="photo"></i>사진</span><span><i class="worry"></i>주의</span></div>
-      <p class="small muted no-print" style="margin:6px 0 0">날짜를 누르면 그날 기록을 고칠 수 있어요</p>
+      <div class="dpeek no-print" id="dPeek"></div>
     </div>
 
     <div class="page ledger m-ledger">
@@ -1660,7 +1660,23 @@ function viewMonth(root) {
 
   $('#prevM').onclick = () => { routeState.month = addMonths(mk, -1); viewMonth(root); };
   $('#nextM').onclick = () => { routeState.month = addMonths(mk, 1); viewMonth(root); };
-  $$('.cal .cell[data-d]', root).forEach((b) => b.onclick = () => { location.hash = b.dataset.d >= today() ? '#/today' : `#/today/${b.dataset.d}`; });
+  // 날짜를 누르면 화면을 옮기지 않고 달력 아래에 그날 기록을 보여줘요
+  const peek = (d) => {
+    routeState.peek = d;
+    $$('.cal .cell[data-d]', root).forEach((c) => c.classList.toggle('sel', c.dataset.d === d));
+    const e = byDate[d], ph = media.filter((x) => x.date === d).length;
+    const rows = e ? [
+      ['식사', dayFood(e).join(' · ')], ['챙긴 것', dayDone(e).join(' · ')],
+      ['몸 · 환경', [e.weight && `${e.weight}g`, e.temp && `${e.temp}°C`, e.humid && `${e.humid}%`].filter(Boolean).join(' · ')],
+      ['컨디션', e.condition ? esc(e.condition) : ''], ['메모', e.memo ? esc(e.memo) : ''],
+    ].filter(([, v]) => v) : [];
+    if (ph) rows.push(['사진', `${ph}장`]);
+    $('#dPeek', root).innerHTML = `<div class="dp-head"><b>${fmtDate(d)}</b><button type="button" class="btn sm" id="dpEdit">${rows.length ? '고치기' : '기록하기'}</button></div>
+      ${rows.length ? rows.map(([l, v]) => `<div class="dp-row"><span>${l}</span><p>${v}</p></div>`).join('') : '<p class="small muted" style="margin:6px 0 0">이 날은 기록이 없어요.</p>'}`;
+    $('#dpEdit', root).onclick = () => { location.hash = d >= today() ? '#/today' : `#/today/${d}`; };
+  };
+  $$('.cal .cell[data-d]', root).forEach((b) => b.onclick = () => peek(b.dataset.d));
+  { const pk = routeState.peek && monthKey(routeState.peek) === mk ? routeState.peek : monthKey(t) === mk ? t : null; if (pk) peek(pk); }
   $$('[data-open]', root).forEach((b) => b.onclick = () => {
     const f = $(`[data-fold="${b.dataset.open}"]`, root), open = f.hidden;
     f.hidden = !open;

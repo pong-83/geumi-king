@@ -16,6 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Silkscreen&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/simple.css">
+  <script>try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem('pg.settings') || '{}').theme === 'pixel') ? 'pixel' : 'simple'; } catch { document.documentElement.dataset.theme = 'simple'; }</script>
 </head>
 <body>
   <div class="app">
@@ -30,11 +32,9 @@
     <main class="stage" id="stage"><div class="view" id="view" tabindex="-1"></div></main>
 
     <nav class="tabs" id="tabbar" aria-label="메뉴">
-      <div class="runner" id="runner" aria-hidden="true"><img class="pix" id="runnerImg" alt=""></div>
       <a href="#/today" class="tab" data-tab="today"><img class="pix" alt=""><span>오늘</span></a>
-      <a href="#/log" class="tab" data-tab="log"><img class="pix" alt=""><span>기록</span></a>
+      <a href="#/month" class="tab" data-tab="month"><img class="pix" alt=""><span>지난 날</span></a>
       <a href="#/album" class="tab" data-tab="album"><img class="pix" alt=""><span>앨범</span></a>
-      <a href="#/month" class="tab" data-tab="month"><img class="pix" alt=""><span>월간</span></a>
       <a href="#/care" class="tab" data-tab="care"><img class="pix" alt=""><span>케어시트</span></a>
     </nav>
   </div>

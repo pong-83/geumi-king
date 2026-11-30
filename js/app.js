@@ -520,7 +520,7 @@ function weightCheck(p) {
   const week = ws.filter((x) => x.date < last.date && diffDays(last.date, x.date) <= 7);
   const peak = week.reduce((a, x) => (x.w > a.w ? x : a), { w: -Infinity });
   if (peak.date && (peak.w - last.w) / peak.w >= W_DROP) {
-    const d = +(last.w - peak.w).toFixed(1);
+    const d = +(last.w - peak.w).toFixed(2);
     return { lv: 'bad', ico: '⚖️', h: `몸무게가 줄었어요 (${sign(d)})`, s: `${mmdd(peak.date)} ${peak.w}g → 지금 ${last.w}g, ${Math.round((-d / peak.w) * 100)}% 빠졌어요. 밥 남긴 양·똥·활력을 같이 봐 주세요.`, weight: true };
   }
   const l3 = ws.slice(-3);
@@ -529,7 +529,7 @@ function weightCheck(p) {
   }
   const ref = [...ws].reverse().find((x) => diffDays(last.date, x.date) >= 6);
   return ref
-    ? { lv: 'good', ico: '⚖️', h: `몸무게 ${last.w}g · 일주일 새 ${sign(+(last.w - ref.w).toFixed(1))}`, s: `${mmdd(ref.date)} ${ref.w}g에서 잘 크고 있어요.` }
+    ? { lv: 'good', ico: '⚖️', h: `몸무게 ${last.w}g · 일주일 새 ${sign(+(last.w - ref.w).toFixed(2))}`, s: `${mmdd(ref.date)} ${ref.w}g에서 잘 크고 있어요.` }
     : { lv: 'good', ico: '⚖️', h: `몸무게 ${last.w}g`, s: '꾸준히 재면 줄어들 때 바로 알려 드려요.' };
 }
 
@@ -627,7 +627,7 @@ function viewToday(root) {
       <div id="foods"><div class="fgrid">${FOOD.map((k) => `<button type="button" class="ftile ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}" data-k="${k}" aria-label="${esc(label(k))}">${tileHTML(k)}</button>`).join('')}</div>
         <div class="fstrip" id="fstrip" hidden></div></div>
       <div class="fdone">${['water', 'clean'].map((k) => `<button type="button" class="tg ${stickerVal(e, k) ? 'on' : ''}" data-tg="${k}">${tgHTML(k)}</button>`).join('')}</div>
-      <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
+      <button type="button" class="weight wbtn ${e.weight != null ? 'on' : ''}" id="wtToday" aria-label="몸무게 고르기">${img(icon('scale', 2))}<span>몸무게</span><b id="wtVal">${e.weight != null ? `${e.weight}g` : '재기'}</b></button>
     </div>
 
     <div class="page" id="dayMore">
@@ -819,10 +819,51 @@ function viewToday(root) {
     later(1400);
   };
 
-  let wt;
-  $('#wtToday').oninput = (ev) => {
-    clearTimeout(wt);
-    wt = setTimeout(async () => { e.weight = num(ev.target.value); await putEntry(e); flashSaved('savedToday'); }, 450);
+  // 몸무게: 숫자 휠로 고르기 (지난번 몸무게에서 시작)
+  const prevWE = petEntries(p).find((x) => x.date < t && x.weight);
+  $('#wtToday').onclick = () => {
+    const base = e.weight ?? prevWE?.weight ?? 10;
+    const lo = Math.max(0, Math.floor(base * 0.5)), hi = Math.max(lo + 20, Math.ceil(base * 1.6) + 3);
+    const ints = [...Array(hi - lo + 1)].map((_, i) => lo + i);
+    const H = 44;
+    openSheet(`<h2 style="margin:0">몸무게</h2>
+      <p class="small muted" style="margin:4px 0 0">${prevWE ? `지난번 ${mmdd(prevWE.date)} · ${prevWE.weight}g` : '위아래로 굴려서 골라요'}</p>
+      <div class="wheels">
+        <div class="wsel"></div>
+        <div class="wheel" id="wInt">${ints.map((n) => `<div>${n}</div>`).join('')}</div>
+        <span class="wdot">.</span>
+        <div class="wheel wdec" id="wDec">${[...Array(10)].map((_, i) => `<div>${i}</div>`).join('')}</div>
+        <div class="wheel wdec" id="wDec2">${[...Array(10)].map((_, i) => `<div>${i}</div>`).join('')}</div>
+        <span class="wunit">g</span>
+      </div>
+      <p class="wdiff" id="wDiff">&nbsp;</p>
+      <div class="row between" style="margin-top:6px">${e.weight != null ? '<button type="button" class="link-btn" id="wClear">오늘 몸무게 지우기</button>' : '<span></span>'}<button type="button" class="btn" id="wOk" style="min-width:140px">저장</button></div>`, (sh) => {
+      const wi = $('#wInt', sh), wd = $('#wDec', sh), wd2 = $('#wDec2', sh), W3 = [wi, wd, wd2];
+      const at = (w, n) => Math.min(n - 1, Math.max(0, Math.round(w.scrollTop / H)));
+      const val = () => +(ints[at(wi, ints.length)] + at(wd, 10) / 10 + at(wd2, 10) / 100).toFixed(2);
+      const mark = () => {
+        for (const w of W3) { const k = Math.round(w.scrollTop / H); [...w.children].forEach((c, j) => c.classList.toggle('on', j === k)); }
+        const v = val(), ref = prevWE?.weight;
+        $('#wDiff', sh).innerHTML = ref != null ? `지난번보다 <b class="${v < ref ? 'down' : ''}">${v - ref >= 0 ? '+' : ''}${+(v - ref).toFixed(2)}g</b>` : '&nbsp;';
+      };
+      requestAnimationFrame(() => {
+        wi.scrollTop = (Math.floor(base) - lo) * H;
+        const fr = Math.round((base % 1) * 100);
+        wd.scrollTop = Math.floor(fr / 10) * H; wd2.scrollTop = (fr % 10) * H;
+        mark();
+      });
+      let st0; for (const w of W3) w.addEventListener('scroll', () => { cancelAnimationFrame(st0); st0 = requestAnimationFrame(mark); }, { passive: true });
+      // 숫자를 눌러도 그 자리로 굴러가요
+      for (const w of W3) w.addEventListener('click', (ev) => { const c = ev.target.closest('.wheel > div'); if (c) w.scrollTo({ top: [...w.children].indexOf(c) * H, behavior: 'smooth' }); });
+      const done = async (v) => {
+        e.weight = v; await putEntry(e); flashSaved('savedToday'); closeSheet();
+        $('#wtVal').textContent = v != null ? `${v}g` : '재기';
+        $('#wtToday').classList.toggle('on', v != null); replay($('#wtVal'), 'pop');
+        if (v != null) { const ref = prevWE?.weight; say(ref != null ? `${v}g! 지난번보다 ${v - ref >= 0 ? '+' : ''}${+(v - ref).toFixed(2)}g` : `${v}g 적어 둘게요`); setMood('happy'); replay(gImg, 'hop'); later(1400); }
+      };
+      $('#wOk', sh).onclick = () => done(val());
+      $('#wClear', sh)?.addEventListener('click', () => done(null));
+    });
   };
 
   // 날짜 넘기기: 빼먹은 날도 같은 화면에서
@@ -961,7 +1002,7 @@ function viewLog(root) {
             <input type="number" inputmode="decimal" step="${step}" min="0" data-qf="${k}" placeholder="${st ? goalsFor(st)[k] ?? 0 : 0}" value="${e[k] ?? ''}" enterkeyhint="next" aria-label="${esc(l)}">
             <span class="qpm"><button type="button" data-qd="-1" data-k="${k}" aria-label="${esc(l)} 빼기">−</button><button type="button" data-qd="1" data-k="${k}" aria-label="${esc(l)} 더하기">+</button></span></div>`).join('')}</div></div>
         <div class="gt" data-tile="mood"${S.logHide.includes('mood') ? ' hidden' : ''}><button type="button" class="k" data-go="sec-mood">컨디션<em>›</em></button><div class="qmoods" data-slot="mood"></div></div>
-        <div class="gt" data-tile="env"${S.logHide.includes('env') ? ' hidden' : ''}><span class="k">몸무게</span><label class="qw"><input id="qWeight" type="number" inputmode="decimal" step="0.1" placeholder="${prevW != null ? `${prevW}` : '--'}" value="${e.weight ?? ''}" aria-label="몸무게"><span>g</span></label>
+        <div class="gt" data-tile="env"${S.logHide.includes('env') ? ' hidden' : ''}><span class="k">몸무게</span><label class="qw"><input id="qWeight" type="number" inputmode="decimal" step="0.01" placeholder="${prevW != null ? `${prevW}` : '--'}" value="${e.weight ?? ''}" aria-label="몸무게"><span>g</span></label>
           <button type="button" class="k" data-go="sec-env" style="margin-top:2px">온도 · 습도<em>›</em></button><span data-slot="env"></span>${prevT != null || prevH != null ? '<button type="button" class="chip qsame" id="qSameEnv">지난번 그대로</button>' : ''}</div>
         <div class="gt wide" data-tile="check"${S.logHide.includes('check') ? ' hidden' : ''}><span class="k">챙긴 것<b data-slot="checkN"></b></span><div class="chips qchips" data-slot="check"></div></div>
         <button type="button" class="gt" data-tile="clean"${S.logHide.includes('clean') ? ' hidden' : ''} data-go="sec-clean" data-slot="clean"></button>
@@ -995,7 +1036,7 @@ function viewLog(root) {
     <div class="page" id="sec-env">
       <div class="sec-title"><p class="h-hand">몸무게 · 온도 · 습도</p>${tr ? `<span class="ctag">${tr.min}~${tr.max}°C · ${G().humid.min}~${G().humid.max}%</span>` : ''}</div>
       <div class="env">
-        <div class="field wide"><label for="f-weight">몸무게</label><input id="f-weight" name="weight" type="number" inputmode="decimal" step="0.1" enterkeyhint="next" placeholder="${prevW != null ? `지난번 ${prevW}` : '--'}" value="${e.weight ?? ''}"><span class="ex">g</span></div>
+        <div class="field wide"><label for="f-weight">몸무게</label><input id="f-weight" name="weight" type="number" inputmode="decimal" step="0.01" enterkeyhint="next" placeholder="${prevW != null ? `지난번 ${prevW}` : '--'}" value="${e.weight ?? ''}"><span class="ex">g</span></div>
         <div class="field"><label for="f-temp">온도</label><input id="f-temp" name="temp" type="number" inputmode="decimal" step="0.1" enterkeyhint="next" placeholder="${prevT != null ? `${prevT}` : '--'}" value="${e.temp ?? ''}"><span class="ex">°C</span></div>
         <div class="field"><label for="f-humid">습도</label><input id="f-humid" name="humid" type="number" inputmode="numeric" enterkeyhint="done" placeholder="${prevH != null ? `${prevH}` : '--'}" value="${e.humid ?? ''}"><span class="ex">%</span></div>
       </div>
@@ -1114,7 +1155,7 @@ function viewLog(root) {
 
   const hints = () => {
     const wd = $('#weightDiff');
-    if (e.weight && prevW) { const d = +(e.weight - prevW).toFixed(1); wd.textContent = d === 0 ? `지난번(${prevW}g)과 같아요` : `지난번 ${prevW}g보다 ${d > 0 ? '+' : ''}${d}g`; wd.hidden = false; }
+    if (e.weight && prevW) { const d = +(e.weight - prevW).toFixed(2); wd.textContent = d === 0 ? `지난번(${prevW}g)과 같아요` : `지난번 ${prevW}g보다 ${d > 0 ? '+' : ''}${d}g`; wd.hidden = false; }
     else wd.hidden = true;
     const th = $('#tempHint');
     if (e.temp != null && tr) {
@@ -1448,7 +1489,7 @@ function growthChart(p) {
     ${pts.map((x) => `<rect x="${X(x.w) - 3}" y="${Y(x.y) - 3}" width="6" height="6" fill="#e8707c" stroke="${O}" stroke-width="1"/>`).join('')}
     <text x="${Math.min(X(last.w) - 10, W - 46)}" y="${Y(last.y) - 8}" style="fill:${O};font-weight:700">${last.y}g</text>
   </svg>
-  <div class="row" style="justify-content:space-between;margin-top:2px"><span class="small muted">${aged ? '가로: 생후 주차' : '가로: 기록 시작부터 n주째'}</span>${pts.length >= 2 ? `<span class="small">${aged ? `${pts[0].w}주` : '처음'} ${pts[0].y}g → ${aged ? `${last.w}주` : '지금'} ${last.y}g <b>(${last.y - pts[0].y >= 0 ? '+' : ''}${+(last.y - pts[0].y).toFixed(1)}g)</b></span>` : ''}</div>`;
+  <div class="row" style="justify-content:space-between;margin-top:2px"><span class="small muted">${aged ? '가로: 생후 주차' : '가로: 기록 시작부터 n주째'}</span>${pts.length >= 2 ? `<span class="small">${aged ? `${pts[0].w}주` : '처음'} ${pts[0].y}g → ${aged ? `${last.w}주` : '지금'} ${last.y}g <b>(${last.y - pts[0].y >= 0 ? '+' : ''}${+(last.y - pts[0].y).toFixed(2)}g)</b></span>` : ''}</div>`;
 }
 function barChart(rows, days, h = 110) {
   const W = 320, P = 22, bw = (W - P * 1.5) / days;
@@ -1514,7 +1555,7 @@ function viewMonth(root) {
   const recDays = [...new Set([...list.filter((e) => !isEmpty(e)).map((e) => e.date), ...mediaDays])].sort();
   const recorded = new Set([...list.filter((e) => !isEmpty(e)).map((e) => e.date), ...mediaDays]).size;
   const avg = (k) => { const v = list.map((e) => num(e[k])).filter((x) => x != null); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '-'; };
-  const wDelta = weights.length >= 2 ? +(weights.at(-1).y - weights[0].y).toFixed(1) : null;
+  const wDelta = weights.length >= 2 ? +(weights.at(-1).y - weights[0].y).toFixed(2) : null;
   const t = today();
   const [y, m] = mk.split('-').map(Number);
   const w0 = weeksOld(p, `${mk}-${pad(days)}`);

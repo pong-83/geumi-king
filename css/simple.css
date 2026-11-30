@@ -336,3 +336,30 @@ html[data-theme="simple"] .btn.sm:not(.white), html[data-theme="simple"] .todo .
 html[data-theme="simple"] .btn.primary, html[data-theme="simple"] .btn.sm.primary { background: var(--ink); color: #fff; }
 html[data-theme="simple"] .todo { padding: 12px 0; gap: 12px; align-items: center; }
 html[data-theme="simple"] .frm .hrow > span:first-of-type, .frm .hrow > span:first-of-type { margin-right: 0; }
+
+/* 개수 패널: 아주 연한 파스텔 노랑 */
+html[data-theme="simple"] .fs-panel { background: #fffaea; }
+html[data-theme="simple"] .ftile.sel::before { border-bottom-color: #fffaea; }
+html[data-theme="simple"] .hp-wrap::before { background: #fff; box-shadow: 0 0 0 1.5px #ffe9a8, 0 2px 8px rgba(232, 190, 60, .18); border-radius: 16px; }
+html[data-theme="simple"] .hpick { -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+html[data-theme="simple"] .hpick button { color: #c9c2ad; font-weight: 600; }
+html[data-theme="simple"] .hpick button.mid, html[data-theme="simple"] .hpick.set button.mid { color: var(--ink); }
+html[data-theme="simple"] .hpick.set button.mid::after { background: #ffd85a; }
+html[data-theme="simple"] .fs-top span { color: #a39a80; }
+html[data-theme="simple"] #hpHint { color: #a39a80; }
+html[data-theme="simple"] .th-bubble, html[data-theme="simple"] .th-bubble::before { background: #fff3c4; }
+
+/* 칸 빼기: 컨디션 얼굴, 몸무게 줄 */
+html[data-theme="simple"] .tmoods button { background: transparent; min-height: 0; padding: 2px 0; }
+html[data-theme="simple"] .tmoods button img { width: 34px; height: 28px; }
+html[data-theme="simple"] .tmoods button.on { background: transparent; }
+html[data-theme="simple"] .tmoods button.on img { opacity: 1; background: #fff3c4; border-radius: 50%; padding: 4px; box-sizing: content-box; margin: -4px; }
+html[data-theme="simple"] .tmoods button.on span { color: var(--ink); font-weight: 700; }
+html[data-theme="simple"] .wbtn { background: transparent; border-radius: 0; padding: 0 2px; min-height: 48px; border-top: 1px solid #f2efe9; margin-top: 4px; }
+html[data-theme="simple"] .wbtn b::after { content: " ›"; color: var(--ink-3); font-weight: 400; }
+
+/* ── 주 버튼: 무드에 맞춘 파스텔 노랑, 보조 버튼은 회색 ── */
+html[data-theme="simple"] .btn.primary, html[data-theme="simple"] .btn.sm.primary, html[data-theme="simple"] label.btn.primary, html[data-theme="simple"] #wOk, html[data-theme="simple"] #memoOk, html[data-theme="simple"] #cleanOk { background: #ffe58f; color: var(--ink); box-shadow: none; }
+html[data-theme="simple"] .btn.primary:active, html[data-theme="simple"] #wOk:active { background: #ffd95c; }
+html[data-theme="simple"] .page > .row .btn { min-height: 48px; }
+html[data-theme="simple"] .btn:not(.white):not(.sm), html[data-theme="simple"] label.btn:not(.white) { background: #ffe58f; color: var(--ink); }

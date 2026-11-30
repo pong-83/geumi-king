@@ -1410,8 +1410,8 @@ function viewAlbum(root) {
   const remote = remoteAlbum.filter((r) => !known.has(r.blockId) && S.pets.find((x) => x.name === r.pet)?.id === p.id)
     .map((r) => ({ ...r, id: 'r_' + r.blockId, remote: true }));
   const all = [...local, ...remote].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.createdAt || 0) - (a.createdAt || 0)));
-  let cur = routeState.folder;
-  if (cur && !S.folders.includes(cur)) cur = routeState.folder = null;
+  // 폴더 줄은 뺐어요: 앨범은 항상 전체를 보여줘요
+  const cur = routeState.folder = null;
   const shown = cur ? all.filter((m) => m.folder === cur) : all;
   const byDay = shown.reduce((acc, m) => ((acc[m.date] ||= []).push(m), acc), {});
   const fIcon = img(icon('folder', 2));
@@ -1427,16 +1427,10 @@ function viewAlbum(root) {
   root.innerHTML = `
     <div class="page">
       <div class="sec-title"><span class="tape pink">${esc(p.name)} 앨범</span><span class="small muted">사진 ${all.length}장</span></div>
-      <div class="folders" id="folders">
-        <button type="button" class="fd ${cur ? '' : 'on'}" data-f="">${fIcon}전체 <b>${all.length}</b></button>
-        ${S.folders.map((f) => `<button type="button" class="fd ${cur === f ? 'on' : ''}" data-f="${esc(f)}">${fIcon}${esc(f)} <b>${all.filter((m) => m.folder === f).length}</b></button>`).join('')}
-        <button type="button" class="fd add" data-add="1">+ 새 폴더</button>
-      </div>
-      <form class="newfolder" id="newFolder" hidden><input id="folderName" maxlength="20" placeholder="폴더 이름 (예: 몸무게, 첫 핸들링)" aria-label="새 폴더 이름"><button class="btn sm">만들기</button></form>
       <div class="row" style="margin-top:12px">
-        <label class="btn grow" for="albumInput">${img(icon('camera', 2))}${cur ? `"${esc(cur)}"에 붙이기` : '오늘 사진 · 영상 붙이기'}</label>
+        <label class="btn primary grow" for="albumInput">${img(icon('camera', 2))}${cur ? `"${esc(cur)}"에 붙이기` : '오늘 사진 · 영상 붙이기'}</label>
         <input type="file" id="albumInput" accept="image/*,video/*" multiple hidden>
-        ${connected() ? '<button type="button" class="btn sm white" id="pullAlbum">노션에서 불러오기</button>' : ''}
+        ${connected() ? '<button type="button" class="btn white" id="pullAlbum">노션에서 불러오기</button>' : ''}
       </div>
     </div>
     ${shown.length ? Object.entries(byDay).map(([d, list]) => `
@@ -1445,17 +1439,6 @@ function viewAlbum(root) {
     : `<div class="page empty">${img(geumi('sleep'))}${cur ? `"${esc(cur)}" 폴더가 비어 있어요.<br>사진을 열고 "폴더에 넣기"를 눌러 보세요.` : '아직 사진이 없어요.<br>여기서 붙이거나 기록할 때 사진을 넣으면 모여요.'}</div>`}
   `;
 
-  $('#folders').addEventListener('click', (ev) => {
-    const b = ev.target.closest('.fd'); if (!b) return;
-    if (b.dataset.add) { const nf = $('#newFolder'); nf.hidden = !nf.hidden; if (!nf.hidden) $('#folderName').focus(); return; }
-    routeState.folder = b.dataset.f || null; viewAlbum(root);
-  });
-  $('#newFolder').addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const n = $('#folderName').value.trim(); if (!n) return;
-    if (!S.folders.includes(n)) { S.folders.push(n); saveSettings(); }
-    routeState.folder = n; toast(`"${n}" 폴더를 만들었어요`); viewAlbum(root);
-  });
   $('#albumInput').onchange = async (ev) => {
     const e = getEntry(today(), p);
     const n = await addMedia([...ev.target.files], e, '', routeState.folder || '');

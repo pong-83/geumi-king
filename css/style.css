@@ -156,6 +156,18 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .fr-chips button.p::after { content: ""; position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .fr-chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: none; }
 .fr-chips button:active { transform: scale(.94); }
+.daynav { display: flex; align-items: center; gap: 2px; margin-left: -6px; }
+.dn { background: none; border: 0; width: 30px; height: 34px; font-size: 24px; line-height: 1; color: var(--ink); border-radius: 8px; }
+.dn:disabled { color: var(--ink-3); opacity: .4; }
+.tmoods { margin-top: 0; }
+.tmoods button { min-height: 54px; font-size: 12px; }
+.tenv { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.tenv .qw { flex: 1; }
+.tenv .chip { flex-shrink: 0; }
+.tchips { margin-top: 10px; }
+.tmemo { margin: 10px 0 0; padding: 8px 10px; background: var(--sky-soft); border-radius: 10px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.tacts { display: flex; gap: 8px; margin-top: 10px; }
+.tacts .btn { flex: 1; justify-content: center; }
 .fdone { display: flex; gap: 8px; margin: 10px 0 8px; }
 .tg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 1.5px dashed var(--line); border-radius: 12px; background: #fff; font-size: 14px; color: var(--ink); }
 .tg img { width: 26px; height: 26px; opacity: .45; filter: grayscale(.7); }

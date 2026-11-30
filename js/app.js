@@ -358,6 +358,7 @@ function route() {
   const [, raw = 'today', arg] = location.hash.split('/');
   const name = routes[raw] ? raw : 'today';
   if (name === 'log' && arg) routeState.logDate = arg;
+  if (name === 'today') routeState.day = arg || null;
   const view = $('#view');
   $$('.tab').forEach((a) => { const on = a.dataset.tab === name; a.classList.toggle('on', on); a.toggleAttribute('aria-current', on); });
   const dir = curTab == null || curTab === name ? 0 : TABS.indexOf(name) > TABS.indexOf(curTab) ? 1 : -1;
@@ -557,12 +558,13 @@ function feedState(e, goals) {
 
 function viewToday(root) {
   const p = pet();
-  const t = today();
-  const w = weeksOld(p);
+  const t = routeState.day && routeState.day < today() ? routeState.day : today();
+  const isToday = t === today();
+  const w = weeksOld(p, t);
   const st = stageFor(w);
   const tr = tempFor(w);
   const hour = new Date().getHours();
-  const sleeping = hour >= 7 && hour < 19;
+  const sleeping = isToday && hour >= 7 && hour < 19;
   const e = getEntry(t, p);
   const goals = goalsFor(st);
   const streakDays = [...Array(14)].map((_, i) => !isEmpty(getEntry(addDays(t, i - 13), p)));
@@ -595,16 +597,19 @@ function viewToday(root) {
       ? `${img(sticker('water', 3))}<span>${e.water ? '물 갈았어요' : '물 갈기'}</span>`
       : `${img(sticker('clean', 3))}<span>${n ? `청소 ${n}개 했어요` : '청소'}</span>`;
   };
+  const prevT = petEntries(p).find((x) => x.date < t && x.temp != null)?.temp;
+  const prevH = petEntries(p).find((x) => x.date < t && x.humid != null)?.humid;
+  const nMedia = mediaFor(e.id).length;
   const pct0 = fs0.goal ? Math.round((fs0.fed / fs0.goal) * 100) : 0;
 
   root.innerHTML = `
     <div class="page today-hero">
-      <div class="today-head"><span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span>
+      <div class="today-head"><span class="daynav"><button type="button" class="dn" id="dPrev" aria-label="전날">‹</button><span class="tape">${mmdd(t)} ${esc(p.name)}의 하루</span><button type="button" class="dn" id="dNext" aria-label="다음날"${isToday ? ' disabled' : ''}>›</button></span>
         <span class="small muted">${[w != null ? `생후 ${w}주` : '', together ? `함께 ${together}일` : '', streak > 1 ? `${streak}일 연속` : ''].filter(Boolean).join(' · ')}</span></div>
       <div class="th-row">
         <button class="geumi-btn" id="geumi" aria-label="${esc(p.name)} 쓰다듬기">${img(geumi(sleeping ? 'sleep' : fs0.full ? 'full' : 'idle'), '', '', '')}<span class="mouth" id="mouth"></span></button>
         <div class="grow">
-          <div class="bubble th-bubble" id="bubble">${sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘 준 만큼 숫자만 눌러 줘요'}</div>
+          <div class="bubble th-bubble" id="bubble">${!isToday ? `${diffDays(today(), t) === 1 ? '어제' : mmdd(t)} 기록을 고치는 중이에요` : sleeping ? '쿨쿨… 낮엔 자는 시간이에요' : fs0.full ? '배불러… 오늘 식단 완료!' : '오늘 준 만큼 숫자만 눌러 줘요'}</div>
           ${fs0.goal ? `<div class="feedbar"><i id="feedFill" style="width:${Math.min(100, pct0)}%"></i></div><span class="small muted" id="corePct">식단 ${pct0}%</span>` : ''}
         </div>
       </div>
@@ -612,15 +617,30 @@ function viewToday(root) {
     </div>
 
     <div class="page">
-      <div class="row between"><p class="h-hand" style="margin:0">오늘 넣어준 것</p><span class="fr-legend">${st ? '<i class="lg-g"></i>가이드 ' : ''}<i class="lg-p"></i>지난번</span><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
+      <div class="row between"><p class="h-hand" style="margin:0">${isToday ? '오늘 ' : ''}넣어준 것</p><span class="fr-legend">${st ? '<i class="lg-g"></i>가이드 ' : ''}<i class="lg-p"></i>지난번</span><span id="stkHead" hidden><button class="link-btn" id="undo">되돌리기</button></span></div>
       <div class="frows" id="foods">${FOOD.map((k) => `<div class="frow ${stickerVal(e, k) ? 'on' : ''}" id="fr-${k}">${frowHTML(k)}</div>`).join('')}</div>
       <div class="fdone">${['water', 'clean'].map((k) => `<button type="button" class="tg ${stickerVal(e, k) ? 'on' : ''}" data-tg="${k}">${tgHTML(k)}</button>`).join('')}</div>
       <div class="weight"><i></i><input id="wtToday" type="number" inputmode="decimal" step="0.1" placeholder="몸무게 몇 g?" value="${e.weight ?? ''}" aria-label="몸무게"><span style="font-family:var(--px);font-size:13px">g</span></div>
     </div>
 
+    <div class="page" id="dayMore">
+      <p class="h-hand" style="margin:0 0 6px">컨디션 · 환경 · 메모</p>
+      <div class="qmoods tmoods">${CONDS.map(([k]) => `<button type="button" data-mood="${k}" class="${e.condition === k ? 'on' : ''}">${img(geumi(MOOD_OF[k], 1))}<span>${k}</span></button>`).join('')}</div>
+      <div class="tenv">
+        <label class="qw"><input id="tTemp" type="number" inputmode="decimal" step="0.1" placeholder="${prevT ?? '온도'}" value="${e.temp ?? ''}" aria-label="온도"><span>°C</span></label>
+        <label class="qw"><input id="tHumid" type="number" inputmode="numeric" placeholder="${prevH ?? '습도'}" value="${e.humid ?? ''}" aria-label="습도"><span>%</span></label>
+        ${(prevT != null || prevH != null) && (e.temp == null || e.humid == null) ? '<button type="button" class="chip" id="tSame">지난번 그대로</button>' : ''}
+      </div>
+      <div class="chips tchips">${CHECKS.filter(([k]) => k !== 'water').map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}">${esc(l)}</button>`).join('')}</div>
+      <div class="chips tchips">${MEMO_QUICK.map((m) => `<button type="button" class="chip ${(e.memo || '').includes(m) ? 'on' : ''}" data-memo="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <p class="tmemo" id="tMemo"${e.memo ? '' : ' hidden'}>${esc(e.memo || '')}</p>
+      <div class="tacts"><button type="button" class="btn white sm" id="tMemoEdit">메모 쓰기</button><button type="button" class="btn white sm" id="tPhoto">${img(icon('camera', 2))}사진${nMedia ? ` ${nMedia}장` : ''}</button></div>
+      <input type="file" id="todayPhoto" accept="image/*,video/*" capture="environment" hidden>
+    </div>
+
     ${st ? '' : `<div class="page small">${CARE ? '나이를 알 수 없어서 가이드를 못 보여 드려요. ⚙️ 설정에서 입양일이나 생일을 넣어 주세요.' : '케어시트 탭에서 앱 키를 넣으면 주차별 식단 가이드와 배부름 하트가 열려요.'}</div>`}
 
-    <div class="page">
+    <div class="page" id="remCard">
       <p class="h-hand" style="margin-bottom:4px">챙길 것</p>
       ${rem.some((r) => r.lv === 'bad' || r.lv === 'warn') ? '' : `<p class="small muted" style="margin:2px 0 4px">지금 급한 건 없어요 ${img(icon('heart', 2), '', 'display:inline;width:14px;height:12px;vertical-align:-1px')}</p>`}
       ${rem.map((r, i) => `
@@ -630,7 +650,6 @@ function viewToday(root) {
           ${r.capture ? `<button class="btn sm" data-capture="${i}">캡처함</button>` : ''}
           ${r.lv === 'bad' || r.lv === 'warn' ? ({ '💧': '<button class="btn sm" data-act="water">갈았어요</button>', '🥣': '<button class="btn sm" data-act="feed">갈았어요</button>', '📷': '<button class="btn sm" data-act="photo">찍기</button>', '🍎': '<button class="btn sm" data-act="fruit">줬어요</button>' }[r.ico] || '') : ''}
         </div>`).join('')}
-      <input type="file" id="todayPhoto" accept="image/*,video/*" capture="environment" hidden>
       ${rem.some((r) => !(r.lv === 'bad' || r.lv === 'warn')) ? `<button type="button" class="link-btn" id="showCalm">나머지 ${rem.filter((r) => !(r.lv === 'bad' || r.lv === 'warn')).length}개 보기</button>` : ''}
     </div>
   `;
@@ -785,6 +804,57 @@ function viewToday(root) {
     clearTimeout(wt);
     wt = setTimeout(async () => { e.weight = num(ev.target.value); await putEntry(e); flashSaved('savedToday'); }, 450);
   };
+
+  // 날짜 넘기기: 빼먹은 날도 같은 화면에서
+  if (!isToday) $('#remCard')?.remove();
+  $('#dPrev').onclick = () => { location.hash = `#/today/${addDays(t, -1)}`; };
+  $('#dNext').onclick = () => { const n = addDays(t, 1); location.hash = n >= today() ? '#/today' : `#/today/${n}`; };
+
+  // 컨디션 · 환경 · 챙긴 것 · 메모
+  let mt;
+  const saveSoon = () => { clearTimeout(mt); mt = setTimeout(async () => { await putEntry(e); flashSaved('savedToday'); }, 400); };
+  const more = $('#dayMore');
+  const showMemo = () => { const m = $('#tMemo'); m.textContent = e.memo || ''; m.hidden = !e.memo; $$('[data-memo]', more).forEach((b) => b.classList.toggle('on', (e.memo || '').includes(b.dataset.memo))); };
+  more.addEventListener('click', (ev) => {
+    const m = ev.target.closest('[data-mood]');
+    if (m) {
+      e.condition = e.condition === m.dataset.mood ? '' : m.dataset.mood;
+      $$('[data-mood]', more).forEach((b) => b.classList.toggle('on', b.dataset.mood === e.condition));
+      if (e.condition) { setMood(MOOD_OF[e.condition]); replay(gImg, 'hop'); later(1400); }
+      return saveSoon();
+    }
+    const c = ev.target.closest('[data-chk]');
+    if (c) {
+      const k = c.dataset.chk;
+      if (k.startsWith('supp:')) { const n = k.slice(5), s0 = e.supp || []; e.supp = s0.includes(n) ? s0.filter((x) => x !== n) : [...s0, n]; }
+      else e[k] = !e[k];
+      c.classList.toggle('on', isChecked(e, k));
+      return saveSoon();
+    }
+    const q = ev.target.closest('[data-memo]');
+    if (q) {
+      const tx = q.dataset.memo, parts = (e.memo || '').split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
+      const has = parts.some((x) => x.replace(/[.]$/, '') === tx);
+      const next = has ? parts.filter((x) => x.replace(/[.]$/, '') !== tx) : [...parts.map((x) => (/[.!?…]$/.test(x) ? x : x + '.')), tx];
+      e.memo = next.join(' ');
+      showMemo();
+      return saveSoon();
+    }
+  });
+  const envIn = (id, key) => $(id).addEventListener('input', (ev) => { e[key] = num(ev.target.value); saveSoon(); });
+  envIn('#tTemp', 'temp'); envIn('#tHumid', 'humid');
+  $('#tSame')?.addEventListener('click', (ev) => {
+    if (e.temp == null && prevT != null) { e.temp = prevT; $('#tTemp').value = prevT; }
+    if (e.humid == null && prevH != null) { e.humid = prevH; $('#tHumid').value = prevH; }
+    ev.currentTarget.remove(); saveSoon();
+  });
+  $('#tMemoEdit').onclick = () => openSheet(`<h2 style="margin-top:0">${mmdd(t)} 메모</h2>
+      <textarea class="memo" id="memoTa" style="width:100%;min-height:150px" placeholder="오늘 ${esc(p.name)}는 어땠나요? 행동, 똥 상태…">${esc(e.memo || '')}</textarea>
+      <button type="button" class="btn" id="memoOk" style="width:100%;margin-top:12px">저장</button>`, (sh) => {
+    const ta = $('#memoTa', sh); setTimeout(() => ta.focus(), 250);
+    $('#memoOk', sh).onclick = async () => { e.memo = ta.value.trim(); await putEntry(e); flashSaved('savedToday'); closeSheet(); showMemo(); };
+  });
+  $('#tPhoto').onclick = () => $('#todayPhoto').click();
 
   // 챙길 것: 그 자리에서 바로 끝내기
   $$('[data-act]', root).forEach((b) => b.onclick = async () => {

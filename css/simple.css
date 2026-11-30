@@ -1,0 +1,281 @@
+/* 심플 스타일: 금이(픽셀 캐릭터)는 그대로, 나머지는 평평하고 단순하게.
+   <html data-theme="simple"> 일 때만 적용돼요. 설정에서 "픽셀 노트"로 되돌릴 수 있어요. */
+html[data-theme="simple"] {
+  --desk: #f5f3ee;
+  --paper: #ffffff;
+  --dot: transparent;
+  --rule: #efebe3;
+  --ink: #22262e;
+  --ink-2: #6b7280;
+  --ink-3: #b3b8c2;
+  --line: #22262e;
+  --sky: #5b8def;
+  --sky-soft: #eef3fd;
+  --edge: #ebe7df;
+  --tape: #ffe27a;
+  --blue: #dfe8fb;
+  --blue-soft: #eef3fd;
+  --pink: #ffd9dd;
+  --soft: #f3f1ec;
+  --hand: var(--sans);
+  --px: var(--sans);
+}
+html[data-theme="simple"] body { background: var(--desk); }
+
+/* 카드 */
+html[data-theme="simple"] .page { background: var(--paper); background-image: none; border: 0; border-radius: 20px; box-shadow: 0 1px 2px rgba(20, 24, 32, .04); padding: 16px; }
+html[data-theme="simple"] .page + .page { margin-top: 12px; }
+html[data-theme="simple"] .tape { background: none; transform: none; box-shadow: none; padding: 0; font-family: var(--sans); font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+html[data-theme="simple"] .h-hand { font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+html[data-theme="simple"] .ex { font-family: var(--sans); font-size: 12px; letter-spacing: 0; }
+
+/* 버튼 · 칩 · 키: 테두리와 그림자 없이 */
+html[data-theme="simple"] .btn { border: 0; box-shadow: none; border-radius: 14px; background: var(--ink); color: #fff; font-weight: 600; }
+html[data-theme="simple"] .btn.white { background: var(--soft); color: var(--ink); }
+html[data-theme="simple"] .btn.blue { background: var(--sky); color: #fff; }
+html[data-theme="simple"] .btn.sm { box-shadow: none; border-radius: 999px; font-weight: 600; }
+html[data-theme="simple"] .btn:active, html[data-theme="simple"] .key:active { transform: scale(.96); }
+html[data-theme="simple"] .key { border: 0; box-shadow: none; background: var(--soft); border-radius: 12px; }
+html[data-theme="simple"] .key svg path { fill: var(--ink); }
+html[data-theme="simple"] .seg button, html[data-theme="simple"] .chip, html[data-theme="simple"] .qchip { border: 0; background: var(--soft); border-radius: 999px; padding: 4px 12px; box-shadow: none; }
+html[data-theme="simple"] .seg button.on, html[data-theme="simple"] .chip.on, html[data-theme="simple"] .qchip.on { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .chk { border: 0; box-shadow: none; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .chk .box { border: 0; border-radius: 50%; background: #fff; }
+html[data-theme="simple"] .chk.on { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .chk.on small { color: #c9cdd4; }
+html[data-theme="simple"] .mood { border: 0; box-shadow: none; background: var(--soft); border-radius: 16px; }
+html[data-theme="simple"] .mood.on { background: var(--tape); transform: none; box-shadow: none; }
+html[data-theme="simple"] .tag { border: 0; background: var(--soft); border-radius: 999px; padding: 4px 12px; }
+html[data-theme="simple"] .tag i { display: none; }
+html[data-theme="simple"] .tag.on { background: var(--ink); color: #fff; }
+
+/* 입력 */
+html[data-theme="simple"] .field, html[data-theme="simple"] .qw { border-bottom: 0; background: var(--soft); border-radius: 12px; padding: 2px 12px; }
+html[data-theme="simple"] .field input, html[data-theme="simple"] .qw input, html[data-theme="simple"] .stepper input { font-family: var(--sans); font-weight: 700; font-variant-numeric: tabular-nums; }
+html[data-theme="simple"] .datebar input, html[data-theme="simple"] .form input, html[data-theme="simple"] .form select, html[data-theme="simple"] .newfolder input, html[data-theme="simple"] .lock input { border: 0; background: var(--soft); border-radius: 12px; font-family: var(--sans); }
+html[data-theme="simple"] .search { border: 0; box-shadow: none; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .memo { background: var(--soft); border-radius: 12px; padding: 8px 12px; line-height: 1.6; font-family: var(--sans); font-size: 15px; }
+html[data-theme="simple"] .hint { border-radius: 10px; }
+
+/* 상단 */
+html[data-theme="simple"] .name-tag { background: var(--paper); color: var(--ink); border-radius: 999px; box-shadow: 0 1px 2px rgba(20, 24, 32, .06); }
+html[data-theme="simple"] .name-tag i { background: var(--tape); }
+html[data-theme="simple"] .sync { border: 0; background: var(--paper); border-radius: 999px; font-family: var(--sans); font-size: 11.5px; padding: 3px 10px; }
+
+/* 기록: 날짜 줄 */
+html[data-theme="simple"] .day { border: 0; box-shadow: none; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .day.on { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .day.on span { color: #c9cdd4; }
+html[data-theme="simple"] .day b { font-family: var(--sans); font-weight: 700; font-size: 15px; }
+
+/* 기록: 한눈에 칸 */
+html[data-theme="simple"] .glance { gap: 8px; }
+html[data-theme="simple"] .gt { border: 0; background: var(--desk); border-radius: 16px; padding: 12px; }
+html[data-theme="simple"] .gt .k { font-size: 12.5px; font-weight: 600; }
+html[data-theme="simple"] .qf input { border-bottom: 0; background: #fff; border-radius: 10px; font-family: var(--sans); font-weight: 700; font-size: 18px; }
+html[data-theme="simple"] .qpm button { border: 0; box-shadow: none; background: #fff; border-radius: 50%; width: 28px; height: 28px; }
+html[data-theme="simple"] .qmoods button { border: 0; background: #fff; border-radius: 12px; }
+html[data-theme="simple"] .qmoods button.on { background: var(--tape); box-shadow: none; transform: none; }
+html[data-theme="simple"] .gt .qw, html[data-theme="simple"] .gt .chip { background: #fff; }
+html[data-theme="simple"] .gt .chip.on { background: var(--ink); }
+html[data-theme="simple"] .srow { border-bottom-color: var(--rule); }
+
+/* 오늘 */
+html[data-theme="simple"] .bubble { border: 0; box-shadow: 0 1px 3px rgba(20, 24, 32, .08); font-family: var(--sans); font-size: 15px; font-weight: 600; border-radius: 16px 16px 16px 4px; }
+html[data-theme="simple"] .ground { background: var(--edge); }
+html[data-theme="simple"] .age b { font-family: var(--sans); font-weight: 800; }
+html[data-theme="simple"] .weight { border-radius: 999px; background: var(--soft); color: var(--ink); }
+html[data-theme="simple"] .weight i { background: var(--tape); }
+html[data-theme="simple"] .weight input { color: var(--ink); font-family: var(--sans); font-weight: 700; }
+html[data-theme="simple"] .weight input::placeholder { color: var(--ink-3); }
+html[data-theme="simple"] .stksheet { background: var(--paper); border: 0; border-radius: 20px; box-shadow: 0 -4px 16px rgba(20, 24, 32, .06); }
+html[data-theme="simple"] .stk { border: 0; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .stk img { filter: none; }
+html[data-theme="simple"] .streak i { border: 0; background: var(--soft); border-radius: 4px; }
+html[data-theme="simple"] .streak i.on { background: var(--ink); }
+html[data-theme="simple"] .todo { border-bottom: 1px solid var(--rule); }
+html[data-theme="simple"] .todo .ico { border: 0; background: var(--soft); border-radius: 12px; }
+html[data-theme="simple"] .guide div { border: 0; background: var(--soft); border-radius: 12px; }
+html[data-theme="simple"] .guide b { font-family: var(--sans); font-weight: 800; }
+
+/* 앨범 · 월간 · 케어시트 */
+html[data-theme="simple"] .fd { border: 0; background: var(--paper); border-radius: 999px; padding: 8px 14px; }
+html[data-theme="simple"] .fd::before { display: none; }
+html[data-theme="simple"] .fd.on { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .fd.on b { color: #c9cdd4; }
+html[data-theme="simple"] .fd.add { border: 1.5px dashed var(--edge); }
+html[data-theme="simple"] .pol, html[data-theme="simple"] .pol:nth-child(n) { transform: none; border-radius: 14px; padding: 0 0 22px; overflow: hidden; box-shadow: 0 1px 2px rgba(20, 24, 32, .06); }
+html[data-theme="simple"] .pol small, html[data-theme="simple"] .album-day { font-family: var(--sans); font-weight: 600; font-size: 12px; }
+html[data-theme="simple"] .album-day { font-size: 14px; }
+html[data-theme="simple"] .pol.add, html[data-theme="simple"] .addmedia { border: 1.5px dashed var(--edge); border-radius: 14px; }
+html[data-theme="simple"] .cell { border: 0; background: var(--soft); border-radius: 10px; }
+html[data-theme="simple"] .cell.has { background: var(--sky-soft); }
+html[data-theme="simple"] .cell.today { box-shadow: inset 0 0 0 2px var(--ink); }
+html[data-theme="simple"] .csec-h b { font-family: var(--sans); font-size: 16px; font-weight: 700; }
+html[data-theme="simple"] .citem { border-top: 1px solid var(--rule); }
+
+/* 아래 탭: 평평한 바 + 금이 */
+html[data-theme="simple"] .tabs { background: rgba(255, 255, 255, .92); backdrop-filter: blur(12px); border-top: 1px solid var(--edge); gap: 0; padding-top: 8px; }
+html[data-theme="simple"] .tab { border: 0; background: transparent; box-shadow: none; border-radius: 12px; clip-path: none; min-height: 52px; justify-content: flex-end; gap: 4px; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+html[data-theme="simple"] .tab.on { background: transparent; transform: none; color: var(--ink); }
+html[data-theme="simple"] .tab:not(.on) img { opacity: .45; filter: grayscale(1); }
+
+/* 시트 · 토스트 */
+html[data-theme="simple"] .sheet { background: var(--paper); background-image: none; border: 0; border-radius: 24px 24px 0 0; }
+html[data-theme="simple"] .sheet h2 { font-family: var(--sans); font-size: 20px; font-weight: 700; }
+html[data-theme="simple"] .box, html[data-theme="simple"] .pet-row { border: 0; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .toast { background: var(--ink); border-radius: 999px; }
+html[data-theme="simple"] .box input, html[data-theme="simple"] .box select, html[data-theme="simple"] .box .btn.white { background: #fff; }
+html[data-theme="simple"] .amt button { border: 0; box-shadow: none; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .amt button.g { background: var(--tape); }
+html[data-theme="simple"] .amt button.on { background: var(--ink); }
+html[data-theme="simple"] .amt-own input { border: 0; background: var(--soft); border-radius: 12px; font-family: var(--sans); }
+html[data-theme="simple"] .stk .cnt { font-family: var(--sans); font-weight: 700; background: var(--ink); }
+html[data-theme="simple"] .rows-empty { font-size: 14px; color: var(--ink-3); }
+html[data-theme="simple"] .rowline .ct { font-family: var(--sans); font-weight: 700; }
+html[data-theme="simple"] .stamp-done { font-family: var(--sans); }
+html[data-theme="simple"] .amt-head h2 { font-family: var(--sans); }
+html[data-theme="simple"] .fr-chips button { border: 0; background: var(--soft); border-radius: 12px; font-family: var(--sans); font-weight: 700; }
+html[data-theme="simple"] .fr-chips button.on { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .tg { border: 0; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .tg.on { background: var(--sky-soft); }
+html[data-theme="simple"] .th-bubble { font-size: 15px; }
+html[data-theme="simple"] .tmoods button { border: 0; background: var(--soft); border-radius: 14px; }
+html[data-theme="simple"] .tmoods button.on { background: var(--tape); box-shadow: none; transform: none; }
+html[data-theme="simple"] .tenv .qw { background: var(--soft); border-bottom: 0; border-radius: 12px; padding: 2px 12px; }
+html[data-theme="simple"] .tenv .qw input { font-family: var(--sans); font-weight: 700; font-size: 16px; }
+html[data-theme="simple"] .tmemo { background: var(--soft); }
+html[data-theme="simple"] .hrow button { border: 0; background: var(--soft); }
+html[data-theme="simple"] .hrow b { font-family: var(--sans); }
+html[data-theme="simple"] .cell { aspect-ratio: 1; font-family: var(--sans); font-weight: 600; font-size: 13px; padding-top: 6px; }
+html[data-theme="simple"] .cell:not(.has) { background: transparent; }
+html[data-theme="simple"] .mstats div { background: var(--soft); }
+html[data-theme="simple"] .cal-legend i.sw { background: var(--sky-soft); border: 0; }
+
+/* ── 디테일 다듬기 ── */
+html[data-theme="simple"] body { -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
+html[data-theme="simple"] .page { box-shadow: 0 1px 2px rgba(20, 24, 32, .04), 0 0 0 1px rgba(20, 24, 32, .03); }
+html[data-theme="simple"] .page + .page { margin-top: 10px; }
+html[data-theme="simple"] .h-hand, html[data-theme="simple"] .sec-title .tape { font-size: 17px; font-weight: 700; }
+html[data-theme="simple"] .muted, html[data-theme="simple"] .small.muted { color: #8a909b; }
+
+/* 오늘 */
+html[data-theme="simple"] .today-head .tape { font-size: 18px; }
+html[data-theme="simple"] .dn { width: 26px; height: 30px; font-size: 20px; color: var(--ink-2); }
+html[data-theme="simple"] .th-bubble { box-shadow: none; background: var(--soft); font-weight: 600; }
+html[data-theme="simple"] .feedbar { background: var(--soft); height: 6px; }
+html[data-theme="simple"] .feedbar i { background: linear-gradient(90deg, #ffd85a, #ffbe3d); }
+html[data-theme="simple"] #corePct { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+html[data-theme="simple"] .frow { border-bottom-color: #f2efe9; }
+html[data-theme="simple"] .frow:last-child { border-bottom: 0; }
+html[data-theme="simple"] .fr-stk b { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+html[data-theme="simple"] .frow.on .fr-stk b { color: var(--ink); }
+html[data-theme="simple"] .fr-chips { gap: 6px; }
+html[data-theme="simple"] .fr-chips button { height: 40px; font-size: 15px; font-weight: 600; color: #3a3f48; transition: background .15s, color .15s, transform .1s; }
+html[data-theme="simple"] .fr-chips button[data-more] { color: var(--ink-3); font-weight: 700; }
+html[data-theme="simple"] .fr-chips button.g { box-shadow: inset 0 -3px 0 #ffd85a; }
+html[data-theme="simple"] .fr-chips button.on { font-weight: 700; box-shadow: 0 2px 6px rgba(34, 38, 46, .22); }
+html[data-theme="simple"] .fr-legend { color: #8a909b; }
+html[data-theme="simple"] .tg { height: 46px; font-weight: 600; color: var(--ink-2); }
+html[data-theme="simple"] .tg.on { color: var(--ink); }
+html[data-theme="simple"] .weight { min-height: 46px; }
+html[data-theme="simple"] .tmoods button { font-weight: 600; color: var(--ink-2); }
+html[data-theme="simple"] .tmoods button.on { color: var(--ink); }
+html[data-theme="simple"] .chip { font-size: 13.5px; font-weight: 500; padding: 7px 13px; }
+html[data-theme="simple"] .chip.on { font-weight: 600; }
+
+/* 지난 날 */
+html[data-theme="simple"] .mhead .key { background: transparent; width: 36px; height: 36px; border-radius: 50%; }
+html[data-theme="simple"] .mhead .tape { font-size: 18px; }
+html[data-theme="simple"] .cal { gap: 5px; }
+html[data-theme="simple"] .cal .dow { font-size: 11.5px; font-weight: 600; color: #a2a7b0; padding-bottom: 2px; }
+html[data-theme="simple"] .cell { border-radius: 12px; color: var(--ink-2); font-weight: 600; transition: transform .1s; }
+html[data-theme="simple"] .cell.has { color: var(--ink); }
+html[data-theme="simple"] .cell:active { transform: scale(.94); }
+html[data-theme="simple"] .cell.today { box-shadow: inset 0 0 0 1.5px var(--ink); background: #fff; }
+html[data-theme="simple"] .cal-legend { font-size: 11.5px; gap: 12px; color: #8a909b; }
+html[data-theme="simple"] .mstats b { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+html[data-theme="simple"] .mstats span { font-weight: 500; color: #8a909b; }
+html[data-theme="simple"] .fold-btn { font-size: 13px; color: var(--ink-2); text-decoration: none; }
+html[data-theme="simple"] .fold-btn::after { content: " ⌄"; }
+
+/* 앨범 · 케어시트 */
+html[data-theme="simple"] label.btn, html[data-theme="simple"] .btn { min-height: 46px; }
+html[data-theme="simple"] .btn.sm { min-height: 34px; }
+
+/* 아래 탭 */
+html[data-theme="simple"] .tab span { letter-spacing: -.01em; }
+html[data-theme="simple"] .tab.on span { color: var(--ink); font-weight: 700; }
+html[data-theme="simple"] .tab.on img { filter: drop-shadow(0 2px 3px rgba(20, 24, 32, .15)); }
+
+/* 박스 줄이기: 채운 칸 대신 글자와 점 */
+html[data-theme="simple"] .ftile.sel { background: var(--soft); }
+html[data-theme="simple"] .ftile b { font-family: var(--sans); font-weight: 700; }
+html[data-theme="simple"] .fdone { gap: 0; margin: 12px 0 6px; border-top: 1px solid #f2efe9; padding-top: 6px; }
+html[data-theme="simple"] .tg { background: transparent; justify-content: flex-start; padding: 0 4px; height: 40px; }
+html[data-theme="simple"] .tg.on { background: transparent; }
+html[data-theme="simple"] .tg.on span::after { content: " ✓"; color: var(--sky); }
+html[data-theme="simple"] .weight { background: transparent; border-top: 1px solid #f2efe9; border-radius: 0; padding: 4px 4px 0; }
+html[data-theme="simple"] .tmoods { gap: 6px; }
+html[data-theme="simple"] .tmoods button { background: transparent; }
+html[data-theme="simple"] .tmoods button.on { background: var(--tape); }
+html[data-theme="simple"] .tenv .qw { background: transparent; border-bottom: 1px solid var(--edge); border-radius: 0; padding: 0 2px; }
+html[data-theme="simple"] .tmemo { background: transparent; padding: 0; color: var(--ink-2); }
+html[data-theme="simple"] .tacts .btn.white { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
+html[data-theme="simple"] .hrow button { background: transparent; box-shadow: inset 0 0 0 1px var(--edge); }
+html[data-theme="simple"] .cell, html[data-theme="simple"] .cell.has { background: transparent; }
+html[data-theme="simple"] .cell:not(.has) { color: #c3c7ce; }
+html[data-theme="simple"] .cell.today { background: transparent; }
+html[data-theme="simple"] .cal-legend .lg-has { display: none; }
+html[data-theme="simple"] .mstats { gap: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html[data-theme="simple"] .mstats div { background: transparent; padding: 6px 0; border-radius: 0; text-align: center; align-items: center; }
+html[data-theme="simple"] .mstats div + div { border-left: 1px solid #f2efe9; }
+html[data-theme="simple"] .mstats b { font-size: 16px; }
+html[data-theme="simple"] .mstats span { font-size: 11px; }
+
+/* ── 한 장짜리 종이: 카드·칸 대신 여백과 얇은 선 ── */
+html[data-theme="simple"] { --desk: #ffffff; --soft: #f5f4f1; }
+html[data-theme="simple"] body, html[data-theme="simple"] .stage { background: #fff; }
+html[data-theme="simple"] .page, html[data-theme="simple"] .page.small { background: transparent; box-shadow: none; border-radius: 0; padding: 18px 2px; }
+html[data-theme="simple"] .page + .page, html[data-theme="simple"] .page + div > .page:first-child, html[data-theme="simple"] div + .page { margin-top: 0; border-top: 1px solid #f0ede8; }
+html[data-theme="simple"] #view > .page:first-child, html[data-theme="simple"] .mprint > .page:first-of-type { border-top: 0; padding-top: 6px; }
+
+/* 상단 */
+html[data-theme="simple"] .name-tag { box-shadow: none; background: transparent; padding-left: 2px; font-size: 17px; }
+html[data-theme="simple"] .sync { background: transparent; color: #a2a7b0; }
+
+/* 오늘 */
+html[data-theme="simple"] .th-bubble { background: transparent; padding: 0; font-size: 15px; }
+html[data-theme="simple"] .ftile.sel { background: transparent; }
+html[data-theme="simple"] .ftile.sel span { color: var(--ink); }
+html[data-theme="simple"] .ftile.sel::after { content: ""; width: 16px; height: 2px; border-radius: 1px; background: var(--ink); margin-top: 3px; }
+html[data-theme="simple"] .fr-chips { gap: 2px; }
+html[data-theme="simple"] .fr-chips button { background: transparent; border-radius: 50%; aspect-ratio: 1; height: auto; max-width: 44px; margin: 0 auto; }
+html[data-theme="simple"] .fr-chips button.g { box-shadow: none; text-decoration: underline 3px #ffd85a; text-underline-offset: 5px; }
+html[data-theme="simple"] .fr-chips button.on { background: var(--ink); box-shadow: none; text-decoration: none; }
+html[data-theme="simple"] .fstrip { border-top: 0; }
+html[data-theme="simple"] .chip { background: transparent; box-shadow: inset 0 0 0 1px #e7e3dc; padding: 6px 12px; }
+html[data-theme="simple"] .chip.on { background: var(--ink); box-shadow: none; }
+html[data-theme="simple"] .tmoods button.on { background: transparent; }
+html[data-theme="simple"] .tmoods button.on span { color: var(--ink); font-weight: 700; text-decoration: underline 3px #ffd85a; text-underline-offset: 4px; }
+html[data-theme="simple"] .tmoods button:not(.on) img { opacity: .5; }
+html[data-theme="simple"] .tacts .btn.white, html[data-theme="simple"] .hrow button { box-shadow: none; }
+html[data-theme="simple"] .tacts { border-top: 1px solid #f0ede8; padding-top: 8px; }
+html[data-theme="simple"] .todo .ico { background: transparent; }
+
+/* 앨범 · 케어시트 */
+html[data-theme="simple"] .search { background: transparent; box-shadow: inset 0 0 0 1px #e7e3dc; }
+html[data-theme="simple"] .csec { border-top: 1px solid #f0ede8; }
+html[data-theme="simple"] .csec-h { padding: 12px 2px; }
+html[data-theme="simple"] .csec-b { padding: 0 2px 10px; }
+html[data-theme="simple"] .fd { background: transparent; box-shadow: inset 0 0 0 1px #e7e3dc; }
+html[data-theme="simple"] .fd.on { box-shadow: none; }
+html[data-theme="simple"] .btn.white { background: transparent; box-shadow: inset 0 0 0 1px #e7e3dc; }
+html[data-theme="simple"] .tabs { border-top-color: #f0ede8; }
+html[data-theme="simple"] .top .key, html[data-theme="simple"] .top button { background: transparent; }
+html[data-theme="simple"] .wbtn { color: var(--ink-2); }
+html[data-theme="simple"] .wbtn b { font-family: var(--sans); font-weight: 700; color: var(--ink-3); }
+html[data-theme="simple"] .wbtn.on b { color: var(--ink); }
+html[data-theme="simple"] .wsel { background: var(--soft); }
+html[data-theme="simple"] .wheel > div { font-family: var(--sans); }
+html[data-theme="simple"] .wdot, html[data-theme="simple"] .wunit { font-family: var(--sans); }

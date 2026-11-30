@@ -97,6 +97,7 @@ const ICONS = {
   folder: [['.ooo....', 'oyyyoooo', 'oyyyyyyo', 'oyyyyyyo', 'oyyyyyyo', 'oyyyyyyo', 'oooooooo'], { y: '#f5e98e' }],
   flag: [['o.......', 'ooooo...', 'orrrro..', 'orrrrro.', 'oooooo..', 'o.......', 'o.......', 'o.......'], { r: '#e8707c' }],
   calendar: [['.o..o...', 'oooooooo', 'orrrrrro', 'owwwwwwo', 'owkwkwko', 'owwwwwwo', 'owkwkwwo', 'oooooooo'], { r: '#e8707c', w: '#fff', k: O }],
+  scale: [['........', '..oooo..', '.owwwwo.', '.owwkwo.', 'oooooooo', 'owwwwwwo', 'owwwwwwo', 'oooooooo'], { w: '#fff', k: '#e8707c' }],
   thermo: [['...oo...', '..owwo..', '..owwo..', '..orro..', '..orro..', '.orrrro.', '.orrrro.', '..oooo..'], { w: '#fff', r: '#e8707c' }],
   ban: [['..oooo..', '.orrrro.', 'orrwwrro', 'orwwrwro', 'orwrwwro', 'orrwwrro', '.orrrro.', '..oooo..'], { r: '#e8707c', w: '#fff' }],
   home: [['...oo...', '..oyyo..', '.oyyyyo.', 'oyyyyyyo', '.owwwwo.', '.owkkwo.', '.owkkwo.', '.oooooo.'], { y: '#f2c94c', w: '#fff', k: O }],

@@ -302,3 +302,37 @@ html[data-theme="simple"] .wbtn { width: 100%; justify-content: flex-start; marg
 html[data-theme="simple"] .wbtn span { flex: 1; text-align: left; }
 html[data-theme="simple"] .wbtn i { display: none; }
 html[data-theme="simple"] .hrow button { width: 36px; height: 36px; border-radius: 10px; background: var(--soft); box-shadow: none; }
+
+/* 금이 말풍선: 노랑, 금이 쪽으로 꼬리 */
+html[data-theme="simple"] .th-bubble { position: relative; background: #ffeb99; color: var(--ink); padding: 10px 14px; border-radius: 16px; width: fit-content; max-width: 100%; margin: 0; box-shadow: none; }
+html[data-theme="simple"] .th-bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #ffeb99; border-radius: 3px; transform: rotate(45deg); }
+
+/* ── 깔끔한 정렬: 왼쪽 이름표 + 오른쪽 입력 ── */
+html[data-theme="simple"] .page { padding: 20px 2px; }
+html[data-theme="simple"] .h-hand { margin-bottom: 10px !important; }
+html[data-theme="simple"] .today-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+html[data-theme="simple"] .today-head .small { padding-left: 26px; font-size: 12.5px; }
+html[data-theme="simple"] .daynav { margin-left: -8px; }
+html[data-theme="simple"] .th-row { margin-top: 10px; gap: 12px; }
+html[data-theme="simple"] .frm { border-top-color: #f2efe9; }
+html[data-theme="simple"] .frm-l { color: #8a909b; }
+html[data-theme="simple"] .tmoods { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+html[data-theme="simple"] .tmoods button { min-height: 50px; border-radius: 12px; background: var(--soft); }
+html[data-theme="simple"] .tmoods button.on { background: #ffeb99; }
+html[data-theme="simple"] .tmoods button.on span { text-decoration: none; }
+html[data-theme="simple"] .tmoods button:not(.on) img { opacity: .55; }
+html[data-theme="simple"] .tenv { gap: 8px; }
+html[data-theme="simple"] .tenv .qw { background: var(--soft); border: 0; border-radius: 10px; padding: 0 10px; min-height: 36px; }
+html[data-theme="simple"] .tenv .qw input { min-height: 36px; font-size: 15px; }
+html[data-theme="simple"] .chip { min-height: 34px; padding: 0 12px; font-size: 13px; display: inline-flex; align-items: center; }
+html[data-theme="simple"] .tchips { gap: 6px; }
+html[data-theme="simple"] .tmemo { margin-top: 8px; font-size: 13.5px; }
+html[data-theme="simple"] .hrow { gap: 8px; }
+html[data-theme="simple"] .hrow b { min-width: 24px; font-size: 16px; }
+html[data-theme="simple"] .tacts { margin-top: 14px; }
+html[data-theme="simple"] .tacts .btn.white, html[data-theme="simple"] .btn.white { background: var(--soft); box-shadow: none; }
+/* 작은 버튼은 회색, 꼭 눌러야 하는 버튼(.primary, 저장)만 검정 */
+html[data-theme="simple"] .btn.sm:not(.white), html[data-theme="simple"] .todo .btn.sm { background: var(--soft); color: var(--ink); }
+html[data-theme="simple"] .btn.primary, html[data-theme="simple"] .btn.sm.primary { background: var(--ink); color: #fff; }
+html[data-theme="simple"] .todo { padding: 12px 0; gap: 12px; align-items: center; }
+html[data-theme="simple"] .frm .hrow > span:first-of-type, .frm .hrow > span:first-of-type { margin-right: 0; }

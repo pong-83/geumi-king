@@ -604,7 +604,7 @@ function viewToday(root) {
       <div class="fs-top"><b>${esc(label(k))} 몇 ${unitOf(k)}?</b><span>${[g ? `<i class="lg-g"></i>가이드 ${g}` : '', pv ? `<i class="lg-p"></i>지난번 ${pv}` : ''].filter(Boolean).join('')}</span></div>
       ${k === 'worm' ? `<div class="seg fs-worm">${WORMS.map((x) => `<button type="button" data-wt="${x}" class="${(e.wormType || '왁스웜') === x ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}
       <div class="hp-wrap"><div class="hpick" id="hpick">${vals.map((n) => `<button type="button" data-n="${n}" class="${n === g ? 'g' : ''} ${n === pv ? 'p' : ''}">${n}</button>`).join('')}</div></div>
-      <div class="fs-foot"><span class="small muted" id="hpHint"></span><button type="button" class="btn sm" id="hpNext">${FOOD.indexOf(k) === FOOD.length - 1 ? '다 했어요' : '다음 ›'}</button></div>
+      <div class="fs-foot"><span class="small muted" id="hpHint"></span><button type="button" class="btn sm primary" id="hpNext">${FOOD.indexOf(k) === FOOD.length - 1 ? '다 했어요' : '다음 ›'}</button></div>
     </div>`;
   };
   let sel = FOOD.find((k) => !stickerVal(e, k)) ?? null;
@@ -641,17 +641,17 @@ function viewToday(root) {
 
     <div class="page" id="dayMore">
       <p class="h-hand" style="margin:0 0 6px">컨디션 · 환경 · 메모</p>
-      <div class="qmoods tmoods">${CONDS.map(([k]) => `<button type="button" data-mood="${k}" class="${e.condition === k ? 'on' : ''}">${img(geumi(MOOD_OF[k], 1))}<span>${k}</span></button>`).join('')}</div>
-      <div class="tenv">
+      <div class="frm"><span class="frm-l">컨디션</span><div class="qmoods tmoods">${CONDS.map(([k]) => `<button type="button" data-mood="${k}" class="${e.condition === k ? 'on' : ''}">${img(geumi(MOOD_OF[k], 1))}<span>${k}</span></button>`).join('')}</div></div>
+      <div class="frm"><span class="frm-l">온습도</span><div class="tenv">
         <label class="qw"><input id="tTemp" type="number" inputmode="decimal" step="0.1" placeholder="${prevT ?? '온도'}" value="${e.temp ?? ''}" aria-label="온도"><span>°C</span></label>
         <label class="qw"><input id="tHumid" type="number" inputmode="numeric" placeholder="${prevH ?? '습도'}" value="${e.humid ?? ''}" aria-label="습도"><span>%</span></label>
-        ${(prevT != null || prevH != null) && (e.temp == null || e.humid == null) ? '<button type="button" class="chip" id="tSame">지난번 그대로</button>' : ''}
-      </div>
-      <div class="chips tchips">${CHECKS.filter(([k]) => k !== 'water').map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}">${esc(l)}</button>`).join('')}</div>
-      <div class="chips tchips">${MEMO_QUICK.map((m) => `<button type="button" class="chip ${(e.memo || '').includes(m) ? 'on' : ''}" data-memo="${esc(m)}">${esc(m)}</button>`).join('')}</div>
-      <div class="hrow">${img(icon('hand', 2))}<span>핸들링</span><button type="button" data-hd="-1" aria-label="핸들링 빼기">−</button><b id="hdN">${e.handling || 0}</b><span>회</span><button type="button" data-hd="1" aria-label="핸들링 더하기">+</button></div>
-      <p class="tmemo" id="tMemo"${e.memo ? '' : ' hidden'}>${esc(e.memo || '')}</p>
-      <div class="tacts"><button type="button" class="btn white sm" id="tMemoEdit">메모 쓰기</button><button type="button" class="btn white sm" id="tPhoto">${img(icon('camera', 2))}사진${nMedia ? ` ${nMedia}장` : ''}</button></div>
+        ${(prevT != null || prevH != null) && (e.temp == null || e.humid == null) ? '<button type="button" class="btn sm" id="tSame">지난번 그대로</button>' : ''}
+      </div></div>
+      <div class="frm"><span class="frm-l">챙긴 것</span><div class="chips tchips">${CHECKS.filter(([k]) => k !== 'water').map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="frm"><span class="frm-l">핸들링</span><div class="hrow"><button type="button" data-hd="-1" aria-label="핸들링 빼기">−</button><b id="hdN">${e.handling || 0}</b><span>회</span><button type="button" data-hd="1" aria-label="핸들링 더하기">+</button></div></div>
+      <div class="frm"><span class="frm-l">메모</span><div><div class="chips tchips">${MEMO_QUICK.map((m) => `<button type="button" class="chip ${(e.memo || '').includes(m) ? 'on' : ''}" data-memo="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <p class="tmemo" id="tMemo"${e.memo ? '' : ' hidden'}>${esc(e.memo || '')}</p></div></div>
+      <div class="tacts"><button type="button" class="btn white" id="tMemoEdit">${img(icon('log', 2))}메모 쓰기</button><button type="button" class="btn white" id="tPhoto">${img(icon('camera', 2))}사진${nMedia ? ` ${nMedia}장` : ''}</button></div>
       <input type="file" id="todayPhoto" accept="image/*,video/*" capture="environment" hidden>
     </div>
 

@@ -709,6 +709,7 @@ const CHECKS = [
   ['water', '급수기 물 교체', ''], ['iksNew', '익스 새로 교체', '똥 · 물러짐'], ['feedReset', '사료 전체 교체', '남은 사료까지'],
   ['honey', '꿀 · 젤리 대롱', ''], ['supp:칼슘', '칼슘', '주 1회'], ['supp:비타민', '비타민', '주 1회'],
 ];
+const MEMO_QUICK = ['잘 먹었어요', '똥 상태 좋아요', '활발했어요', '잠만 잤어요', '손에 올라왔어요', '물 잘 마셨어요'];
 const isChecked = (e, k) => (k.startsWith('supp:') ? (e.supp || []).includes(k.slice(5)) : !!e[k]);
 
 function viewLog(root) {
@@ -719,7 +720,11 @@ function viewLog(root) {
   const w = weeksOld(p, date);
   const st = stageFor(w);
   const tr = tempFor(w);
-  const prevW = petEntries(p).find((x) => x.date < date && x.weight)?.weight;
+  const before = petEntries(p).filter((x) => x.date < date);
+  const prevW = before.find((x) => x.weight)?.weight;
+  const prevT = before.find((x) => x.temp != null)?.temp;
+  const prevH = before.find((x) => x.humid != null)?.humid;
+  const lastFood = before.find(hasFood);
   const ws = weekStart(date);
   const strip = [...Array(7)].map((_, i) => addDays(ws, i));
   const adaptN = G()?.adaptDays || 3;
@@ -753,7 +758,8 @@ function viewLog(root) {
 
     <form id="logForm" autocomplete="off" onsubmit="return false">
     <div class="page" id="sec-food">
-      <div class="sec-title"><p class="h-hand">넣어준 양</p>${st ? '<button type="button" class="btn sm white" id="fillGuide">가이드대로</button>' : '<span class="small muted">먹은 양 말고 넣어준 양</span>'}</div>
+      <div class="sec-title"><p class="h-hand">넣어준 양</p><span class="row-btns">${lastFood ? `<button type="button" class="btn sm white" id="fillLast">${diffDays(date, lastFood.date) === 1 ? '어제처럼' : `${mmdd(lastFood.date)}처럼`}</button>` : ''}${st ? '<button type="button" class="btn sm white" id="fillGuide">가이드대로</button>' : ''}</span></div>
+      ${st ? '' : '<p class="small muted" style="margin:-2px 0 6px">먹은 양 말고 넣어준 양</p>'}
       ${FOODS.map(([k, l, s, step]) => `<div class="srow">${img(sticker(k, 3))}<span class="lb"><span id="lb-${k}">${esc(l)}</span><small>${esc(s)}</small></span>${stepper(k, e[k], step, l)}</div>`).join('')}
       <div class="seg" id="wormType" style="margin-top:8px"><span class="small muted" style="margin-right:4px">웜 종류</span>${WORMS.map((x) => `<button type="button" data-v="${x}" class="${(e.wormType || '왁스웜') === x ? 'on' : ''}">${x}</button>`).join('')}</div>
       <p class="small muted" style="margin:12px 0 6px">과일 종류</p>
@@ -773,10 +779,11 @@ function viewLog(root) {
     <div class="page" id="sec-env">
       <div class="sec-title"><p class="h-hand">몸무게 · 온도 · 습도</p>${tr ? `<span class="ctag">${tr.min}~${tr.max}°C · ${G().humid.min}~${G().humid.max}%</span>` : ''}</div>
       <div class="env">
-        <div class="field wide"><label for="f-weight">몸무게</label><input id="f-weight" name="weight" type="number" inputmode="decimal" step="0.1" placeholder="--" value="${e.weight ?? ''}"><span class="ex">g</span></div>
-        <div class="field"><label for="f-temp">온도</label><input id="f-temp" name="temp" type="number" inputmode="decimal" step="0.1" placeholder="--" value="${e.temp ?? ''}"><span class="ex">°C</span></div>
-        <div class="field"><label for="f-humid">습도</label><input id="f-humid" name="humid" type="number" inputmode="numeric" placeholder="--" value="${e.humid ?? ''}"><span class="ex">%</span></div>
+        <div class="field wide"><label for="f-weight">몸무게</label><input id="f-weight" name="weight" type="number" inputmode="decimal" step="0.1" enterkeyhint="next" placeholder="${prevW != null ? `지난번 ${prevW}` : '--'}" value="${e.weight ?? ''}"><span class="ex">g</span></div>
+        <div class="field"><label for="f-temp">온도</label><input id="f-temp" name="temp" type="number" inputmode="decimal" step="0.1" enterkeyhint="next" placeholder="${prevT != null ? `${prevT}` : '--'}" value="${e.temp ?? ''}"><span class="ex">°C</span></div>
+        <div class="field"><label for="f-humid">습도</label><input id="f-humid" name="humid" type="number" inputmode="numeric" enterkeyhint="done" placeholder="${prevH != null ? `${prevH}` : '--'}" value="${e.humid ?? ''}"><span class="ex">%</span></div>
       </div>
+      ${prevT != null || prevH != null ? `<div class="chips" style="margin-top:10px"><button type="button" class="chip" id="sameEnv">온도 · 습도 지난번과 같아요</button></div>` : ''}
       <div class="hint ok" id="weightDiff" hidden></div>
       <div class="hint" id="tempHint" hidden></div>
       <div class="hint" id="humidHint" hidden></div>
@@ -801,6 +808,7 @@ function viewLog(root) {
 
     <div class="page" id="sec-memo">
       <label class="h-hand" for="f-memo">메모</label>
+      <div class="chips" id="memoQuick" style="margin:8px 0">${MEMO_QUICK.map((t) => `<button type="button" class="chip" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <textarea class="memo" id="f-memo" name="memo" placeholder="오늘 ${esc(p.name)}는 어땠나요? 행동, 똥 상태…">${esc(e.memo)}</textarea>
     </div>
     </form>
@@ -898,6 +906,42 @@ function viewLog(root) {
       save(KEY_OF[inp.name]);
     });
   });
+  // 숫자 칸: 누르면 전체 선택(바로 덮어쓰기), 엔터/다음이면 다음 칸으로
+  const numInputs = $$('input[type="number"]', form);
+  numInputs.forEach((inp, i) => {
+    inp.addEventListener('focus', () => setTimeout(() => inp.select(), 0));
+    inp.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      const nx = numInputs[i + 1];
+      if (nx) nx.focus(); else inp.blur();
+    });
+  });
+  const setVal = (k, v) => { e[k] = v; if (form.elements[k]) form.elements[k].value = v ?? ''; };
+  $('#fillLast')?.addEventListener('click', () => {
+    const L = lastFood;
+    for (const k of ['milpro', 'fruchu', 'worm', 'iks', 'fruit']) setVal(k, L[k] ?? null);
+    e.wormType = L.wormType || '왁스웜';
+    e.fruitKinds = [...(L.fruitKinds || [])];
+    $$('#wormType button').forEach((x) => x.classList.toggle('on', x.dataset.v === e.wormType));
+    $('#lb-worm').textContent = e.wormType;
+    $$('#fruitKinds .chip').forEach((x) => x.classList.toggle('on', e.fruitKinds.includes(x.dataset.v)));
+    $$('#sec-food .stepper').forEach((s) => replay(s, 'bump'));
+    save('food'); toast(`${mmdd(L.date)} 넣어준 양 그대로 채웠어요`);
+  });
+  $('#sameEnv')?.addEventListener('click', () => {
+    if (prevT != null) setVal('temp', prevT);
+    if (prevH != null) setVal('humid', prevH);
+    save('env'); toast('온도 · 습도 지난번 값으로 채웠어요');
+  });
+  $('#memoQuick').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.chip'); if (!b) return;
+    const ta = $('#f-memo'), t = b.dataset.v;
+    const cur = ta.value.trimEnd();
+    ta.value = cur ? `${cur}${/[.!?…]$/.test(cur) ? ' ' : '. '}${t}` : t;
+    e.memo = ta.value;
+    save('memo');
+  });
   $('#wormType').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b) return;
     e.wormType = b.dataset.v;
@@ -910,6 +954,7 @@ function viewLog(root) {
     const v = b.dataset.v;
     e.fruitKinds = e.fruitKinds.includes(v) ? e.fruitKinds.filter((x) => x !== v) : [...e.fruitKinds, v];
     b.classList.toggle('on');
+    if (e.fruitKinds.length && !e.fruit) { setVal('fruit', 1); replay(form.elements.fruit.closest('.stepper'), 'bump'); }
     save('food');
   });
   $('#cleanTags').addEventListener('click', (ev) => {

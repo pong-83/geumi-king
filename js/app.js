@@ -336,7 +336,8 @@ function blobURL(m, key = 'thumb') {
 const MOOD_OF = { 좋음: 'happy', 보통: 'idle', 주의: 'worry' };
 
 /* ───────────────────────── 라우터 · 인덱스 탭 ───────────────────────── */
-const routes = { today: viewToday, log: viewLog, album: viewAlbum, month: viewMonth, care: viewCare };
+// 기록은 오늘 화면 한 곳에서: 예전 #/log 주소는 그날의 오늘 화면으로 보내요
+const routes = { today: viewToday, month: viewMonth, album: viewAlbum, care: viewCare };
 const TABS = Object.keys(routes);
 let routeState = { logDate: today(), month: monthKey(today()), q: '', folder: null, openSec: new Set() };
 let curTab = null, runT;
@@ -356,6 +357,7 @@ function placeRunner(name, animate) {
 
 function route() {
   const [, raw = 'today', arg] = location.hash.split('/');
+  if (raw === 'log') { location.replace(arg ? `#/today/${arg}` : '#/today'); return; }
   const name = routes[raw] ? raw : 'today';
   if (name === 'log' && arg) routeState.logDate = arg;
   if (name === 'today') routeState.day = arg || null;
@@ -633,6 +635,7 @@ function viewToday(root) {
       </div>
       <div class="chips tchips">${CHECKS.filter(([k]) => k !== 'water').map(([k, l]) => `<button type="button" class="chip ${isChecked(e, k) ? 'on' : ''}" data-chk="${k}">${esc(l)}</button>`).join('')}</div>
       <div class="chips tchips">${MEMO_QUICK.map((m) => `<button type="button" class="chip ${(e.memo || '').includes(m) ? 'on' : ''}" data-memo="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <div class="hrow">${img(icon('hand', 2))}<span>핸들링</span><button type="button" data-hd="-1" aria-label="핸들링 빼기">−</button><b id="hdN">${e.handling || 0}</b><span>회</span><button type="button" data-hd="1" aria-label="핸들링 더하기">+</button></div>
       <p class="tmemo" id="tMemo"${e.memo ? '' : ' hidden'}>${esc(e.memo || '')}</p>
       <div class="tacts"><button type="button" class="btn white sm" id="tMemoEdit">메모 쓰기</button><button type="button" class="btn white sm" id="tPhoto">${img(icon('camera', 2))}사진${nMedia ? ` ${nMedia}장` : ''}</button></div>
       <input type="file" id="todayPhoto" accept="image/*,video/*" capture="environment" hidden>
@@ -831,6 +834,8 @@ function viewToday(root) {
       c.classList.toggle('on', isChecked(e, k));
       return saveSoon();
     }
+    const hd = ev.target.closest('[data-hd]');
+    if (hd) { e.handling = Math.max(0, (e.handling || 0) + +hd.dataset.hd) || null; $('#hdN').textContent = e.handling || 0; replay($('#hdN'), 'pop'); return saveSoon(); }
     const q = ev.target.closest('[data-memo]');
     if (q) {
       const tx = q.dataset.memo, parts = (e.memo || '').split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter(Boolean);
@@ -1496,7 +1501,6 @@ function viewMonth(root) {
   const t = today();
   const [y, m] = mk.split('-').map(Number);
   const w0 = weeksOld(p, `${mk}-${pad(days)}`);
-  const MINI = { food: sticker('milpro', 1), water: sticker('water', 1), clean: sticker('clean', 1), photo: icon('camera', 2), worry: icon('ban', 2) };
   const ledger = [
     ['기록한 날', `${recorded} / ${days}일`], ['몸무게 변화', wDelta == null ? '-' : `${wDelta > 0 ? '+' : ''}${wDelta} g`],
     ['물 교체', `${cnt((e) => e.water)}회`], ['청소한 날', `${cnt((e) => e.clean?.length)}일`],
@@ -1519,31 +1523,37 @@ function viewMonth(root) {
         ${[...Array(first)].map(() => '<div class="cell blank"></div>').join('')}
         ${[...Array(days)].map((_, i) => {
           const d = `${mk}-${pad(i + 1)}`; const e = byDate[d];
-          const marks = e ? [hasFood(e) && 'food', e.water && 'water', e.clean?.length && 'clean', e.condition === '주의' && 'worry'].filter(Boolean) : [];
-          if (mediaDays.has(d)) marks.push('photo');
-          return `<button type="button" class="cell ${marks.length || (e && !isEmpty(e)) ? 'has' : ''} ${d === t ? 'today' : ''}" data-d="${d}" aria-label="${fmtDate(d)}">${i + 1}<span class="mini">${marks.map((k) => img(MINI[k])).join('')}</span></button>`;
+          const has = (e && !isEmpty(e)) || mediaDays.has(d);
+          const full = e && feedState(e, goalsFor(stageFor(weeksOld(p, d)))).full;
+          const dots = [full && 'full', e?.condition === '주의' && 'worry', mediaDays.has(d) && 'photo'].filter(Boolean);
+          return `<button type="button" class="cell ${has ? 'has' : ''} ${d === t ? 'today' : ''} ${d > t ? 'future' : ''}" data-d="${d}" aria-label="${fmtDate(d)}"${d > t ? ' disabled' : ''}><span>${i + 1}</span><span class="dots">${dots.map((k) => `<i class="${k}"></i>`).join('')}</span></button>`;
         }).join('')}
       </div>
-      <div class="legend">
-        <span>${img(MINI.food)}식단</span><span>${img(MINI.water)}물 교체</span><span>${img(MINI.clean)}청소</span><span>${img(MINI.photo)}사진</span><span>${img(MINI.worry)}주의</span>
-      </div>
+      <div class="legend cal-legend"><span><i class="sw"></i>기록한 날</span><span><i class="full"></i>식단 다 채움</span><span><i class="photo"></i>사진</span><span><i class="worry"></i>주의</span></div>
+      <p class="small muted no-print" style="margin:6px 0 0">날짜를 누르면 그날 기록을 고칠 수 있어요</p>
     </div>
 
     <div class="page ledger m-ledger">
       <div class="sec-title"><p class="h-hand">이번 달 장부</p>
         <span class="row no-print"><button type="button" class="btn sm white" id="printBtn">인쇄 · PDF</button><button type="button" class="btn sm white" id="csvBtn">CSV</button></span></div>
-      ${ledger.map(([l, v]) => `<div class="rowline"><span class="lb">${l}</span><span class="dots-fill"></span><span class="v">${v}</span></div>`).join('')}
+      <div class="mstats">${ledger.slice(0, 4).map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+      <div data-fold="ledger" hidden>${ledger.slice(4).map(([l, v]) => `<div class="rowline"><span class="lb">${l}</span><span class="dots-fill"></span><span class="v">${v}</span></div>`).join('')}</div>
+      <button type="button" class="link-btn fold-btn no-print" data-open="ledger" data-l="자세히">자세히</button>
     </div>
 
     <div class="page m-chart"><div class="sec-title"><p class="h-hand">몸무게</p><span class="ex">g</span></div>${lineChart(weights, { color: '#e8707c' })}</div>
+    <div data-fold="charts" hidden>
     <div class="page m-chart m-growth"><div class="sec-title"><p class="h-hand">${esc(p.name)} 성장 곡선</p><span class="ex">주마다 · g</span></div>${growthChart(p)}</div>
     <div class="page m-chart"><div class="sec-title"><p class="h-hand">넣어준 사료</p></div>
       ${barChart([...Array(days)].map((_, i) => { const e = byDate[`${mk}-${pad(i + 1)}`]; return { x: i + 1, a: num(e?.milpro) || 0, b: num(e?.fruchu) || 0, w: (e?.worm || 0) > 0 }; }), days)}
       <div class="legend"><span><i style="width:10px;height:10px;background:#c99a5b;display:inline-block"></i>밀프로</span><span><i style="width:10px;height:10px;background:#f3aeb5;display:inline-block"></i>후르츄</span><span><i style="width:6px;height:6px;background:${O};display:inline-block"></i>웜 준 날</span></div></div>
     <div class="page m-chart"><div class="sec-title"><p class="h-hand">케이지 온도</p>${tr ? `<span class="small muted">하늘색 띠 = 적정 ${tr.min}~${tr.max}°C</span>` : ''}</div>${lineChart(temps, { band: tr ? [tr.min, tr.max] : null })}</div>
+    </div>
+    <button type="button" class="btn white fold-wide no-print" data-open="charts" data-l="성장 곡선 · 사료 · 온도 그래프">성장 곡선 · 사료 · 온도 그래프</button>
 
     <div class="page retro m-retro">
       <div class="sec-title"><span class="tape blue">이번 달 회고</span>${savedChip('savedRetro')}</div>
+      <div data-fold="retro"${retro.good || retro.bad || retro.next || retro.capture ? '' : ' hidden'}>
       ${p.mainRoom ? `<button type="button" class="chk ${retro.capture ? 'on' : ''}" id="capture" style="margin-top:10px;width:100%"><span class="box">${retro.capture ? img(icon('check', 2)) : ''}</span><span>분양보증 본방 캡처 완료<small>본방 이동 후 11개월 동안 매달</small></span></button>` : ''}
       <div class="m-col"><label for="r-good">잘 챙긴 것</label><textarea class="memo" id="r-good" data-r="good" placeholder="물 교체를 한 번도 안 빠뜨렸다">${esc(retro.good)}</textarea>
       <div class="print-only">${esc(retro.good)}</div></div>
@@ -1551,6 +1561,8 @@ function viewMonth(root) {
       <div class="print-only">${esc(retro.bad)}</div></div>
       <div class="m-col"><label for="r-next">다음 달 목표</label><textarea class="memo" id="r-next" data-r="next" placeholder="핸들링 하루 5회">${esc(retro.next)}</textarea>
       <div class="print-only">${esc(retro.next)}</div></div>
+      </div>
+      ${retro.good || retro.bad || retro.next || retro.capture ? '' : '<button type="button" class="link-btn fold-btn no-print" data-open="retro" data-l="쓰기">쓰기</button>'}
     </div>
 
     ${list.some((e) => e.memo) ? `<div class="page m-memo"><p class="h-hand" style="margin-bottom:4px">이번 달 메모</p>${list.filter((e) => e.memo).map((e) => `<div class="todo"><div class="ico">${img(geumi(MOOD_OF[e.condition] || 'idle', 1), '', 'width:26px;height:21px')}</div><div class="grow"><b>${fmtDate(e.date)}</b><span style="font-family:var(--hand);font-size:17px;color:var(--ink)">${esc(e.memo)}</span></div></div>`).join('')}</div>` : ''}
@@ -1563,7 +1575,13 @@ function viewMonth(root) {
 
   $('#prevM').onclick = () => { routeState.month = addMonths(mk, -1); viewMonth(root); };
   $('#nextM').onclick = () => { routeState.month = addMonths(mk, 1); viewMonth(root); };
-  $$('.cal .cell[data-d]', root).forEach((b) => b.onclick = () => { location.hash = `#/log/${b.dataset.d}`; });
+  $$('.cal .cell[data-d]', root).forEach((b) => b.onclick = () => { location.hash = b.dataset.d >= today() ? '#/today' : `#/today/${b.dataset.d}`; });
+  $$('[data-open]', root).forEach((b) => b.onclick = () => {
+    const f = $(`[data-fold="${b.dataset.open}"]`, root), open = f.hidden;
+    f.hidden = !open;
+    if (b.dataset.open === 'retro') { b.hidden = true; return; }
+    b.textContent = open ? '접기' : b.dataset.l;
+  });
   $('#printBtn').onclick = () => window.print();
   $('#csvBtn').onclick = () => downloadCSV(list, `geumi-log-${p.name}-${mk}.csv`);
   let rt;

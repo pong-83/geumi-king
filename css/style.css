@@ -165,6 +165,11 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .tenv .qw { flex: 1; }
 .tenv .chip { flex-shrink: 0; }
 .tchips { margin-top: 10px; }
+.hrow { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; }
+.hrow img { width: 18px; height: 18px; }
+.hrow > span:first-of-type { margin-right: auto; }
+.hrow button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 18px; color: var(--ink); }
+.hrow b { min-width: 22px; text-align: center; font-family: var(--px); font-size: 16px; }
 .tmemo { margin: 10px 0 0; padding: 8px 10px; background: var(--sky-soft); border-radius: 10px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
 .tacts { display: flex; gap: 8px; margin-top: 10px; }
 .tacts .btn { flex: 1; justify-content: center; }
@@ -329,8 +334,17 @@ img.pix { image-rendering: pixelated; image-rendering: crisp-edges; display: blo
 .cal .dow { font-size: 11px; color: var(--ink-2); text-align: center; }
 .cell { aspect-ratio: .8; max-width: 100%; border: 1px solid var(--rule); background: #fff; border-radius: 4px; padding: 2px 1px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-family: var(--px); font-size: 11px; min-width: 0; }
 .cell.blank { background: transparent; border-color: transparent; }
-.cell .mini { display: flex; flex-wrap: wrap; justify-content: center; }
-.cell .mini img { width: 15px; height: 15px; }
+.cell .dots { display: flex; gap: 3px; justify-content: center; min-height: 6px; margin-top: auto; padding-bottom: 4px; }
+.cell .dots i, .cal-legend i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.cell.future { opacity: .35; }
+i.full { background: #f2c94c; } i.photo { background: var(--sky); } i.worry { background: var(--red); }
+.cal-legend i.sw { width: 12px; height: 12px; border-radius: 4px; background: #f5f9fe; border: 1px solid var(--rule); }
+.mstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.mstats div { background: var(--sky-soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.mstats span { font-size: 12px; color: var(--ink-2); }
+.mstats b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.fold-btn { display: block; margin: 10px auto 0; }
+.fold-wide { width: 100%; margin-top: 12px; justify-content: center; }
 .cell.today { border: 2px solid var(--line); }
 .cell.has { background: #f5f9fe; }
 .ledger .rowline .v { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -383,7 +397,7 @@ mark { background: linear-gradient(transparent 45%, #f5e98e 45%); color: inherit
 .foot-row b { font-weight: 500; user-select: all; min-width: 0; overflow-wrap: anywhere; }
 
 /* ── 인덱스 탭 ───────────────────── */
-.tabs { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 26px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--sky-soft); border-top: 2px solid var(--edge); flex-shrink: 0; }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 26px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--sky-soft); border-top: 2px solid var(--edge); flex-shrink: 0; }
 .tab { position: relative; border: 2px solid var(--line); background: var(--paper); min-height: 50px; padding: 6px 2px 4px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% 100%, 0 100%); transition: transform .2s, background .2s; white-space: nowrap; }
 .tab img { width: 20px; height: 20px; }
 .tab.on { background: var(--tape); color: var(--ink); font-weight: 700; transform: translateY(-6px); }
@@ -432,6 +446,7 @@ mark { background: linear-gradient(transparent 45%, #f5e98e 45%); color: inherit
 
 /* ── 인쇄 (월간 기록): 날짜별 식사 · 한 일만 ─────────────── */
 @media print {
+  [data-fold][hidden] { display: block !important; }
   @page { size: A4; margin: 10mm; }
   html, body { height: auto; overflow: visible; background: #fff; font-size: 10px; line-height: 1.35; }
   .app { max-width: none; height: auto; display: block; position: static; padding: 0; }

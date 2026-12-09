@@ -701,8 +701,8 @@ function viewToday(root) {
   };
 
   // 먹이: 줄마다 숫자 한 번 누르면 끝. 같은 숫자를 다시 누르면 떼기, …는 다른 개수
-  let hpT, hpUser = false;
-  const hpAt = (hp) => Math.max(0, Math.round(hp.scrollLeft / HP));
+  let hpT, hpUser = false, hpTo = null;
+  const hpAt = (hp) => Math.max(0, Math.min(hp.children.length - 1, hpTo ?? Math.round(hp.scrollLeft / HP)));
   const hpMark = () => {
     const hp = $('#hpick'); if (!hp || !sel) return;
     const i = hpAt(hp), v = +hp.children[i]?.dataset.n, cur = stickerVal(e, sel);
@@ -712,7 +712,7 @@ function viewToday(root) {
   };
   const hpCommit = () => {
     const hp = $('#hpick'); if (!hp || !sel || !hpUser) return;
-    hpUser = false;
+    hpUser = false; hpTo = null;
     const v = +hp.children[hpAt(hp)].dataset.n;
     if (v !== stickerVal(e, sel)) setAmount(sel, v, $('#fr-' + sel)).then(hpMark);
     else hpMark();
@@ -724,12 +724,12 @@ function viewToday(root) {
     strip.innerHTML = stripHTML(sel); replay(strip, 'pop');
     const hp = $('#hpick'), vals = valsOf(sel), cur = stickerVal(e, sel);
     const start = cur || num(prevE?.[sel]) || goals[sel] || 0;
-    hpUser = false;
+    hpUser = false; hpTo = null;
     hp.scrollLeft = Math.max(0, vals.indexOf(vals.reduce((a, b) => (Math.abs(b - start) < Math.abs(a - start) ? b : a), 0))) * HP;
     hpMark();
     const touch = () => { hpUser = true; };
     for (const ev of ['pointerdown', 'touchstart', 'wheel']) hp.addEventListener(ev, touch, { passive: true });
-    hp.addEventListener('scroll', () => { requestAnimationFrame(hpMark); clearTimeout(hpT); hpT = setTimeout(hpCommit, 160); }, { passive: true });
+    hp.addEventListener('scroll', () => { requestAnimationFrame(hpMark); clearTimeout(hpT); hpT = setTimeout(() => { hpTo = null; hpCommit(); }, 160); }, { passive: true });
   };
   paintSel();
   $('#foods').addEventListener('click', (ev) => {
@@ -745,6 +745,8 @@ function viewToday(root) {
       return;
     }
     if (ev.target.closest('#hpNext')) {
+      // 다음을 누르면 지금 가운데 숫자를 바로 붙여요 (밀지 않고 그대로 둔 가이드 숫자도)
+      clearTimeout(hpT); hpUser = true; hpCommit();
       sel = FOOD[FOOD.indexOf(k) + 1] ?? null;
       return paintSel();
     }
@@ -753,7 +755,7 @@ function viewToday(root) {
       const hp = $('#hpick'), i = [...hp.children].indexOf(nb);
       hpUser = true;
       if (hpAt(hp) === i) { clearTimeout(hpT); hpCommit(); }
-      else hp.scrollTo({ left: i * HP, behavior: 'smooth' });
+      else hpTo = i, hp.scrollTo({ left: i * HP, behavior: 'smooth' });
     }
   });
 
